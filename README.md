@@ -12,7 +12,9 @@ CleanRhizo addresses a recurring bottleneck in root phenotyping workflows: the r
 
 ## Privacy
 
-Your data never leave your computer. The file you load is processed locally by R compiled to WebAssembly (WebR); nothing is sent to a server. The first launch may take a few seconds while the R environment loads.
+The file you load stays on your computer: it is processed locally by R compiled to WebAssembly (WebR) and is never sent to a server. An internet connection is needed only to open the page; after that, the app also works offline. The first launch may take a few seconds while the R environment loads.
+
+Like any web page, it is delivered by a hosting service (GitHub Pages), which receives technical data such as your IP address. Google Analytics is loaded only with your consent, to collect usage statistics that never include your file.
 
 ## Workflow
 
@@ -87,6 +89,14 @@ quarto preview     # local preview (WebR needs a web server, not file://)
 ```
 
 The site in `docs/` is published with GitHub Pages.
+
+To run the tests (they need only `shiny` and `bslib`):
+
+```bash
+Rscript tests/run-tests.R
+```
+
+`tests/data/example_winrhizo.txt` is a synthetic file, not a real WinRhizo export.
 
 ## Related apps
 

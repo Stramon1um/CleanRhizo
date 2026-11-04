@@ -1,5 +1,34 @@
 # Changelog
 
+## v1.1.1 (2026-11-04)
+
+### Reading the WinRhizo file
+- Files that are not UTF-8 (Windows-1252 or Latin-1, e.g. `Prè_1`) are converted when loaded. They previously stopped with the error `input string is invalid`.
+
+### Treatments and replicates
+- A sample that does not match the selected scheme no longer changes the replicates of the other samples. Its replicate columns stay empty and a warning is shown (schemes 1 and 2).
+- Manual scheme: doubled, leading and trailing separators (`A__1.2`, `_A_1.2`) count as one or are ignored, so they no longer end up as pot or plant values.
+- Missing replicates appear as empty cells instead of `NA` in the step 4 table.
+
+### Exploratory chart
+- Long format: samples with an empty `pot`, `plant` or `replicate` are no longer lost. With the default roles of the manual scheme, the chart could show a single bar with n=1.
+- Long format: text columns can no longer be selected as parameters, and parameters are listed in the same order as in wide format.
+- Jitter points are reproducible: the same data give the same figure.
+
+### Interface
+- The format label (wide/long) follows the generated file instead of the toggle.
+- "Deselect all" followed by "Clean" shows an error instead of silently using the default columns.
+- The selected columns counter is translated in all 4 languages.
+- Errors in steps 4 to 6, including chart errors, are shown as a message on the page.
+
+### Privacy
+- No request reaches Google before consent: the Montserrat web font is no longer downloaded, and `gtag.js` is loaded only after consent to tracking.
+- The privacy text now describes what the page contacts: the file stays in the browser, a connection is needed only to open the page, and Google Analytics is loaded only with consent.
+
+### Repository
+- Added `tests/run-tests.R` and a synthetic example file, `tests/data/example_winrhizo.txt`.
+- Removed unused code.
+
 ## v1.1 (2026-10-18)
 
 ### Statistics

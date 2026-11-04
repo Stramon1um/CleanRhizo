@@ -75,6 +75,20 @@ format:
             }
           });
         </script>
+        <script type="text/plain" cookie-consent="tracking">
+          // Google Analytics: gtag.js viene richiesto solo dopo il consenso.
+          // Sostituisce l'opzione google-analytics di Quarto, che lo scarica sempre.
+          (function() {
+            var s = document.createElement('script');
+            s.async = true;
+            s.src = 'https://www.googletagmanager.com/gtag/js?id=G-GEXKYETG1W';
+            document.head.appendChild(s);
+          })();
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', 'G-GEXKYETG1W', { 'anonymize_ip': true });
+        </script>
 filters:
   - shinylive
 ---
@@ -100,13 +114,13 @@ COL_RENAME <- c(
   "Analysis Date Time" = "datetime"
 )
 
-# ── Dizionario UI bilingue ────────────────────────────────────────────────────
+# ── Dizionario UI (it, en, es, fr) ────────────────────────────────────────────────────
 TR <- list(
   it = list(
     app_subtitle     = "Pulizia dati di morfologia radicale da",
     app_descr        = "Software per l'analisi dell'architettura radicale da immagini scansionate — Regent Instruments.",
-    privacy_title    = "100% locale — i tuoi dati non lasciano mai il browser",
-    privacy_body     = "Questa applicazione gira interamente nel tuo browser grazie a WebR. Nessun dato viene inviato a server esterni: il file che carichi viene elaborato solo sul tuo dispositivo. Puoi usarla offline, in rete aziendale o ovunque. Al primo avvio potrebbe essere necessario qualche secondo per il caricamento dell'ambiente R.",
+    privacy_title    = "Il tuo file resta nel browser",
+    privacy_body     = "Questa applicazione gira interamente nel tuo browser grazie a WebR: il file che carichi viene elaborato solo sul tuo dispositivo e non viene mai inviato a un server. La connessione serve solo per aprire la pagina; dopo, l'app funziona anche offline. Al primo avvio potrebbe essere necessario qualche secondo per il caricamento dell'ambiente R. Come ogni pagina web, viene fornita da un servizio di hosting, che riceve dati tecnici come l'indirizzo IP. Google Analytics viene caricato solo con il tuo consenso, per raccogliere statistiche di utilizzo che non includono mai il tuo file.",
     guide_title    = "📋 Come nominare i campioni in WinRhizo",
     guide_intro    = "Per evitare ambiguità in fase di analisi, conviene definire una convenzione di denominazione prima di iniziare la scansione. Questa app riconosce automaticamente due schemi:",
     guide_case1_title = "Caso semplice — una sola replica per campione",
@@ -136,6 +150,8 @@ TR <- list(
     sel_all          = "Seleziona tutte",
     desel_all        = "Deseleziona tutte",
     col_meta         = "colonne selezionate",
+    col_of           = "di",
+    err_no_cols      = "Seleziona almeno una colonna prima di generare il file pulito.",
     step3            = "3 — Genera il file pulito",
     btn_clean        = "Pulisci",
     btn_dl_clean     = "Scarica CSV pulito",
@@ -161,6 +177,7 @@ TR <- list(
     trt_manual_role_plant     = "Pianta",
     trt_manual_role_ignore    = "Ignora",
     trt_manual_mismatch = "Attenzione: alcuni SampleId hanno una struttura diversa dal campione di riferimento e non sono stati interpretati correttamente (mostrati con il nome originale come trattamento).",
+    trt_scheme_mismatch = "Attenzione: alcuni SampleId non rispettano lo schema scelto. Il nome originale è usato come trattamento e le repliche restano vuote.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Trattamento rilevato",
     trt_col_replica  = "Replica",
@@ -199,8 +216,8 @@ TR <- list(
   en = list(
     app_subtitle     = "Root morphology data cleaning from",
     app_descr        = "Software for root architecture analysis from scanned images — Regent Instruments.",
-    privacy_title    = "100% local — your data never leaves the browser",
-    privacy_body     = "This application runs entirely in your browser using WebR. No data is sent to external servers: the file you upload is processed only on your device. You can use it offline, on a corporate network, or anywhere. On the first load, a few seconds may be needed to initialise the R environment.",
+    privacy_title    = "Your file stays in your browser",
+    privacy_body     = "This application runs entirely in your browser using WebR: the file you load is processed only on your device and is never sent to a server. An internet connection is needed only to open the page; after that, the app also works offline. On the first load, a few seconds may be needed to initialise the R environment. Like any web page, it is delivered by a hosting service, which receives technical data such as your IP address. Google Analytics is loaded only with your consent, to collect usage statistics that never include your file.",
     guide_title    = "📋 How to name samples in WinRhizo",
     guide_intro    = "To avoid ambiguity at analysis time, it helps to define a naming convention before you start scanning. This app automatically recognises two schemes:",
     guide_case1_title = "Simple case — a single replicate per sample",
@@ -230,6 +247,8 @@ TR <- list(
     sel_all          = "Select all",
     desel_all        = "Deselect all",
     col_meta         = "columns selected",
+    col_of           = "of",
+    err_no_cols      = "Select at least one column before generating the cleaned file.",
     step3            = "3 — Generate cleaned file",
     btn_clean        = "Clean",
     btn_dl_clean     = "Download cleaned CSV",
@@ -255,6 +274,7 @@ TR <- list(
     trt_manual_role_plant     = "Plant",
     trt_manual_role_ignore    = "Ignore",
     trt_manual_mismatch = "Warning: some SampleIds have a different structure than the reference sample and were not parsed correctly (shown with the original name as treatment).",
+    trt_scheme_mismatch = "Warning: some SampleIds do not match the selected scheme. The original name is used as treatment and the replicates are left empty.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Detected treatment",
     trt_col_replica  = "Replicate",
@@ -293,8 +313,8 @@ TR <- list(
   es = list(
     app_subtitle     = "Limpieza de datos de morfología radicular desde",
     app_descr        = "Software para el análisis de la arquitectura radicular a partir de imágenes escaneadas — Regent Instruments.",
-    privacy_title    = "100% local — sus datos nunca salen del navegador",
-    privacy_body     = "Esta aplicación se ejecuta completamente en su navegador gracias a WebR. No se envían datos a servidores externos: el archivo que cargue se procesa únicamente en su dispositivo. Puede usarla sin conexión, en una red corporativa o en cualquier lugar. En el primer inicio puede ser necesario esperar unos segundos para cargar el entorno R.",
+    privacy_title    = "Su archivo permanece en el navegador",
+    privacy_body     = "Esta aplicación se ejecuta completamente en su navegador gracias a WebR: el archivo que cargue se procesa únicamente en su dispositivo y nunca se envía a un servidor. Solo se necesita conexión para abrir la página; después, la aplicación también funciona sin conexión. En el primer inicio puede ser necesario esperar unos segundos para cargar el entorno R. Como cualquier página web, la proporciona un servicio de alojamiento, que recibe datos técnicos como la dirección IP. Google Analytics solo se carga con su consentimiento, para recopilar estadísticas de uso que nunca incluyen su archivo.",
     guide_title    = "📋 Cómo nombrar las muestras en WinRhizo",
     guide_intro    = "Para evitar ambigüedades en el momento del análisis, conviene definir una convención de nombres antes de iniciar el escaneo. La app reconoce automáticamente dos esquemas:",
     guide_case1_title = "Caso simple — una sola réplica por muestra",
@@ -324,6 +344,8 @@ TR <- list(
     sel_all          = "Seleccionar todo",
     desel_all        = "Deseleccionar todo",
     col_meta         = "columnas seleccionadas",
+    col_of           = "de",
+    err_no_cols      = "Selecciona al menos una columna antes de generar el archivo limpio.",
     step3            = "3 — Generar archivo limpio",
     btn_clean        = "Limpiar",
     btn_dl_clean     = "Descargar CSV limpio",
@@ -349,6 +371,7 @@ TR <- list(
     trt_manual_role_plant     = "Planta",
     trt_manual_role_ignore    = "Ignorar",
     trt_manual_mismatch = "Aviso: algunos SampleIds tienen una estructura diferente a la muestra de referencia y no se han interpretado correctamente (se muestra el nombre original como tratamiento).",
+    trt_scheme_mismatch = "Aviso: algunos SampleIds no siguen el esquema elegido. Se usa el nombre original como tratamiento y las réplicas quedan vacías.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Tratamiento detectado",
     trt_col_replica  = "Réplica",
@@ -387,8 +410,8 @@ TR <- list(
   fr = list(
     app_subtitle     = "Nettoyage des données de morphologie racinaire depuis",
     app_descr        = "Logiciel d'analyse de l'architecture racinaire à partir d'images numérisées — Regent Instruments.",
-    privacy_title    = "100 % local — vos données ne quittent jamais le navigateur",
-    privacy_body     = "Cette application s'exécute entièrement dans votre navigateur grâce à WebR. Aucune donnée n'est envoyée à des serveurs externes : le fichier que vous chargez est traité uniquement sur votre appareil. Vous pouvez l'utiliser hors ligne, sur un réseau d'entreprise ou n'importe où. Au premier démarrage, quelques secondes peuvent être nécessaires pour initialiser l'environnement R.",
+    privacy_title    = "Votre fichier reste dans le navigateur",
+    privacy_body     = "Cette application s'exécute entièrement dans votre navigateur grâce à WebR : le fichier que vous chargez est traité uniquement sur votre appareil et n'est jamais envoyé à un serveur. Une connexion n'est nécessaire que pour ouvrir la page ; ensuite, l'application fonctionne aussi hors ligne. Au premier démarrage, quelques secondes peuvent être nécessaires pour initialiser l'environnement R. Comme toute page web, elle est fournie par un service d'hébergement, qui reçoit des données techniques telles que l'adresse IP. Google Analytics n'est chargé qu'avec votre consentement, pour collecter des statistiques d'utilisation qui n'incluent jamais votre fichier.",
     guide_title    = "📋 Comment nommer les échantillons dans WinRhizo",
     guide_intro    = "Pour éviter toute ambiguïté lors de l'analyse, il est utile de définir une convention de nommage avant de commencer le balayage. L'application reconnaît automatiquement deux schémas :",
     guide_case1_title = "Cas simple — une seule réplique par échantillon",
@@ -418,6 +441,8 @@ TR <- list(
     sel_all          = "Tout sélectionner",
     desel_all        = "Tout désélectionner",
     col_meta         = "colonnes sélectionnées",
+    col_of           = "sur",
+    err_no_cols      = "Sélectionnez au moins une colonne avant de générer le fichier nettoyé.",
     step3            = "3 — Générer le fichier nettoyé",
     btn_clean        = "Nettoyer",
     btn_dl_clean     = "Télécharger le CSV nettoyé",
@@ -443,6 +468,7 @@ TR <- list(
     trt_manual_role_plant     = "Plante",
     trt_manual_role_ignore    = "Ignorer",
     trt_manual_mismatch = "Avertissement : certains SampleIds ont une structure différente de l'échantillon de référence et n'ont pas été interprétés correctement (le nom original est affiché comme traitement).",
+    trt_scheme_mismatch = "Avertissement : certains SampleIds ne respectent pas le schéma choisi. Le nom original est utilisé comme traitement et les répliques restent vides.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Traitement détecté",
     trt_col_replica  = "Réplique",
@@ -511,8 +537,21 @@ fix_decimal_comma <- function(df, skip = "SampleId") {
   df
 }
 
+# Legge il file come testo UTF-8. Gli export da Windows possono essere in
+# Windows-1252/Latin-1 (es. "Prè_1"): in questo caso vengono convertiti.
+read_lines_utf8 <- function(filepath) {
+  lines <- readLines(filepath, warn = FALSE)
+  if (all(validUTF8(lines))) {
+    Encoding(lines) <- "UTF-8"
+    return(lines)
+  }
+  converted <- iconv(lines, from = "CP1252", to = "UTF-8")
+  if (anyNA(converted)) converted <- iconv(lines, from = "latin1", to = "UTF-8")
+  converted
+}
+
 parse_winrhizo <- function(filepath) {
-  lines <- readLines(filepath, encoding = "UTF-8", warn = FALSE)
+  lines <- read_lines_utf8(filepath)
   lines <- gsub("\r", "", lines)
   lines <- sub("^﻿", "", lines)                # BOM eventuale
   header <- trimws(strsplit(lines[1], "\t")[[1]])
@@ -543,7 +582,6 @@ parse_winrhizo <- function(filepath) {
   df <- df[, colnames(df) != "", drop = FALSE]
   df <- fix_decimal_comma(df)
   attr(df, "orig_id_col") <- orig_id_col
-  attr(df, "n_skipped")   <- sum(!is_data)
   df
 }
 
@@ -563,12 +601,13 @@ extract_treatment <- function(sample_ids, n_levels = 1) {
 # in ordine: livello 1 = più esterno/biologico, livello n = più interno/tecnico)
 extract_replicate_levels <- function(sample_ids, n_levels = 1) {
   pattern <- paste0("[_.](\\d+)([_.](\\d+)){", n_levels - 1, "}$")
-  m <- regmatches(sample_ids, regexpr(pattern, sample_ids))
+  rx  <- regexpr(pattern, sample_ids)
+  m   <- regmatches(sample_ids, rx)   # solo i campioni che rispettano lo schema
   out <- lapply(seq_len(n_levels), function(lvl) rep(NA_character_, length(sample_ids)))
 
-  has_match <- nchar(m) > 0
+  has_match <- as.vector(rx) > 0
   if (any(has_match)) {
-    cleaned <- sub("^[_.]", "", m[has_match])
+    cleaned <- sub("^[_.]", "", m)
     nums    <- strsplit(cleaned, "[_.]")
     for (lvl in seq_len(n_levels)) {
       vals <- vapply(nums, function(x) if (length(x) >= lvl) x[lvl] else NA_character_, character(1))
@@ -578,16 +617,15 @@ extract_replicate_levels <- function(sample_ids, n_levels = 1) {
   out
 }
 
-# Retro-compatibilità: singola replica (n_levels = 1)
-extract_replicate <- function(sample_ids) extract_replicate_levels(sample_ids, 1)[[1]]
-
 # ── Schema manuale: scompone un SampleId in token + separatori ──────────────
 split_sampleid_tokens <- function(sample_id) {
-  m     <- gregexpr("[^_. ]+|[_. ]", sample_id, perl = TRUE)
-  parts <- regmatches(sample_id, m)[[1]]
-  tokens <- parts[seq(1, length(parts), by = 2)]
-  seps   <- if (length(parts) > 1) parts[seq(2, length(parts), by = 2)] else character(0)
-  list(tokens = tokens, seps = seps)
+  # Separatori consecutivi contano come uno solo; quelli iniziali e finali
+  # vengono ignorati: "A__1.2" e "_A_1.2." hanno le stesse parti di "A_1.2".
+  tokens <- regmatches(sample_id, gregexpr("[^_. ]+", sample_id, perl = TRUE))[[1]]
+  seps   <- regmatches(sample_id, gregexpr("[_. ]+", sample_id, perl = TRUE))[[1]]
+  if (grepl("^[_. ]", sample_id)) seps <- seps[-1]
+  if (grepl("[_. ]$", sample_id) && length(seps)) seps <- seps[-length(seps)]
+  list(tokens = tokens, seps = substr(seps, 1, 1))
 }
 
 # Applica una mappatura di ruoli (uno per token, posizionale) a tutti i
@@ -727,7 +765,8 @@ extract_unit <- function(param_name) {
 }
 
 draw_bar_chart <- function(df, params, trt_col = "treatment", ylab = "Mean value",
-                            is_dark = FALSE, show_jitter = FALSE) {
+                            show_jitter = FALSE) {
+  set.seed(1)  # jitter riproducibile: stessi dati, stessa figura
   # Stile fisso "theme_bw": sfondo sempre bianco, indipendente dal tema dell'app,
   # cosi' il PNG scaricato e' sempre leggibile e stampabile.
   # Palette: ggsci::pal_npg() (Nature Publishing Group), alpha = 0.8 — molto
@@ -843,23 +882,13 @@ draw_bar_chart <- function(df, params, trt_col = "treatment", ylab = "Mean value
   invisible(trt_colors)
 }
 
-# ── Serializza un vettore R in array JS di stringhe (nessuna dipendenza JSON) ─
-jsonlite_like_array <- function(x) {
-  esc <- gsub('"', '\\\\"', x)
-  paste0("[", paste0('"', esc, '"', collapse = ","), "]")
-}
-
-# ── Parametri numerici disponibili per il grafico (wide o long) ──────────────
+# ── Parametri numerici disponibili per il grafico (dati wide) ────────────────
 get_available_chart_params <- function(df) {
   excl <- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant")
-  if ("parameter" %in% colnames(df) && "value" %in% colnames(df)) {
-    sort(unique(df$parameter))
-  } else {
-    cand <- setdiff(colnames(df), excl)
-    cand[vapply(cand, function(c) {
-      !all(is.na(suppressWarnings(as.numeric(df[[c]]))))
-    }, logical(1))]
-  }
+  cand <- setdiff(colnames(df), excl)
+  cand[vapply(cand, function(c) {
+    !all(is.na(suppressWarnings(as.numeric(df[[c]]))))
+  }, logical(1))]
 }
 
 df_to_csv_string <- function(df, sep = ";") {
@@ -1283,6 +1312,7 @@ ui <- page_fluid(
   uiOutput("preview_panel"),
   uiOutput("treatment_panel"),
   uiOutput("pivot_panel"),
+  uiOutput("error_panel"),
   uiOutput("chart_panel"),
 
   hr(class = "section-divider"),
@@ -1360,7 +1390,7 @@ server <- function(input, output, session) {
       tags$a(href = "https://www.mauromaver.eu", target = "_blank",
              style = "color:#3A6B35; font-weight:700; text-decoration:underline;", "Mauro Maver"),
       " · ",
-      tags$span(style = "color:#9CA3AF; font-size:.88rem;", "v.1.1"),
+      tags$span(style = "color:#9CA3AF; font-size:.88rem;", "v.1.1.1"),
       cr$bug,
       tags$a(href = "https://github.com/Stramon1um", target = "_blank",
              style = "color:#3A6B35; font-weight:600; text-decoration:underline;", "GitHub"),
@@ -1419,7 +1449,7 @@ server <- function(input, output, session) {
       ),
       div(class = "col-grid", pills),
       p(class = "toggle-meta", id = "col-meta",
-        paste(n_active, "of", length(all_cols), tx$col_meta))
+        paste(n_active, tx$col_of, length(all_cols), tx$col_meta))
     )
   })
 
@@ -1428,7 +1458,7 @@ server <- function(input, output, session) {
     active <- if (!is.null(input$active_col_count)) input$active_col_count
               else sum(colnames(rv$df_raw) %in% DEFAULT_KEEP)
     session$sendCustomMessage("updateColMeta",
-      list(text = paste(active, "of", ncol(rv$df_raw), t()$col_meta)))
+      list(text = paste(active, t()$col_of, ncol(rv$df_raw), t()$col_meta)))
   })
 
   observeEvent(input$selected_cols, { rv$sel_cols <- input$selected_cols },
@@ -1449,6 +1479,12 @@ server <- function(input, output, session) {
   observeEvent(input$clean_btn, {
     req(rv$df_raw)
     rv$df_clean <- rv$df_trt <- rv$df_final <- rv$error <- rv$chart_png_b64 <- NULL
+    # "Deseleziona tutte": Shiny riceve l'array vuoto come NULL, quindi solo il
+    # conteggio distingue questa scelta dalla selezione non ancora inizializzata.
+    if (isTRUE(input$active_col_count == 0)) {
+      rv$error <- t()$err_no_cols
+      return()
+    }
     tryCatch({
       df   <- rv$df_raw
       keep <- input$selected_cols
@@ -1561,6 +1597,8 @@ server <- function(input, output, session) {
       detected <- result$treatment
       rep1 <- result$pot
       rep2 <- result$plant
+      rep1[is.na(rep1)] <- ""   # celle vuote in tabella
+      rep2[is.na(rep2)] <- ""
 
       if (any(!result$ok)) {
         manual_warning <- div(class = "manual-warning",
@@ -1589,6 +1627,12 @@ server <- function(input, output, session) {
     } else {
       detected   <- extract_treatment(samples, n_levels)
       rep_levels <- extract_replicate_levels(samples, n_levels)
+
+      if (anyNA(rep_levels[[1]])) {
+        manual_warning <- div(class = "manual-warning",
+          icon("triangle-exclamation"), " ", tx$trt_scheme_mismatch)
+      }
+      rep_levels <- lapply(rep_levels, function(x) { x[is.na(x)] <- ""; x })  # celle vuote in tabella
 
       if (n_levels == 1) {
         tbl_header <- tags$thead(tags$tr(
@@ -1794,7 +1838,7 @@ server <- function(input, output, session) {
         div(class="stat-item", span(class="stat-val", nrow(rv$df_final)), span(class="stat-lbl", tx$stat_rows)),
         div(class="stat-item", span(class="stat-val", ncol(rv$df_final)), span(class="stat-lbl", tx$stat_cols)),
         div(class="stat-item",
-          span(class="stat-val", if (isTRUE(input$pivot_long)) "long" else "wide"),
+          span(class="stat-val", if ("parameter" %in% colnames(rv$df_final)) "long" else "wide"),
           span(class="stat-lbl", tx$stat_format)),
         div(class="stat-item",
           span(class="stat-val", paste0(rv$base_name, "_final.csv")),
@@ -1814,8 +1858,8 @@ server <- function(input, output, session) {
 
     if (!"treatment" %in% colnames(rv$df_final)) return(NULL)
 
-    # parametri = colonne numeriche, escluse id/treatment/replicate/parameter/value
-    avail_params <- get_available_chart_params(rv$df_final)
+    # parametri = colonne numeriche, escluse id/treatment/replicate
+    avail_params <- get_available_chart_params(rv$df_trt)
 
     if (!length(avail_params)) {
       return(div(class = "wr-card", p(class = "section-label", tx$step6),
@@ -1857,40 +1901,34 @@ server <- function(input, output, session) {
 
   observeEvent(input$chart_btn, {
     req(rv$df_final)
-    rv$chart_png_b64 <- NULL
+    rv$chart_png_b64 <- rv$error <- NULL
 
-    avail_params <- get_available_chart_params(rv$df_final)
+    avail_params <- get_available_chart_params(rv$df_trt)
     sel_params   <- avail_params[avail_params %in% input$chart_params]
     if (!length(sel_params)) sel_params <- avail_params
     if (!length(sel_params)) return(NULL)
 
-    is_long <- "parameter" %in% colnames(rv$df_final) && "value" %in% colnames(rv$df_final)
-
-    # Se il dataset è in formato long, lo riconverte in un piccolo wide
-    # contenente solo i parametri selezionati, per riusare draw_bar_chart()
-    plot_df <- if (is_long) {
-      base <- rv$df_final[rv$df_final$parameter %in% sel_params, , drop = FALSE]
-      id_cols <- setdiff(colnames(base), c("parameter", "value"))
-      wide <- reshape(base, idvar = id_cols, timevar = "parameter",
-                       direction = "wide", v.names = "value")
-      colnames(wide) <- sub("^value\\.", "", colnames(wide))
-      wide
-    } else rv$df_final
+    # Il grafico usa sempre i dati wide del passaggio 4: riconvertire il formato
+    # long con reshape() perderebbe i campioni con pot/plant/replicate vuoti.
+    plot_df <- rv$df_trt
 
     tmpfile <- tempfile(fileext = ".png")
     n_p     <- length(sel_params)
     n_col   <- if (n_p > 1) 2 else 1
     n_row   <- ceiling(n_p / n_col)
-    # 300 dpi: con width/height in pollici, evita la sgranatura visibile
-    # soprattutto quando si seleziona un solo parametro.
-    png(tmpfile, width = 5.2 * n_col, height = 4.6 * n_row, units = "in", res = 300)
-    draw_bar_chart(plot_df, sel_params, ylab = t()$chart_ylab, is_dark = FALSE,
-                    show_jitter = isTRUE(input$show_jitter))
-    dev.off()
-
-    raw_bytes <- readBin(tmpfile, "raw", file.info(tmpfile)$size)
-    rv$chart_png_b64 <- base64_encode_raw(raw_bytes)
-    unlink(tmpfile)
+    tryCatch({
+      # 300 dpi: con width/height in pollici, evita la sgranatura visibile
+      # soprattutto quando si seleziona un solo parametro.
+      png(tmpfile, width = 5.2 * n_col, height = 4.6 * n_row, units = "in", res = 300)
+      tryCatch(
+        draw_bar_chart(plot_df, sel_params, ylab = t()$chart_ylab,
+                       show_jitter = isTRUE(input$show_jitter)),
+        finally = dev.off()
+      )
+      raw_bytes <- readBin(tmpfile, "raw", file.info(tmpfile)$size)
+      rv$chart_png_b64 <- base64_encode_raw(raw_bytes)
+    }, error = function(e) rv$error <- conditionMessage(e),
+       finally = unlink(tmpfile))
   })
 
   output$chart_render_wrap <- renderUI({
@@ -1920,6 +1958,13 @@ server <- function(input, output, session) {
       icon("xmark"), " ", t()$btn_clear)
   })
   observeEvent(input$clear_chart, { rv$chart_png_b64 <- NULL })
+
+  # ── Errori dei passaggi 4-6 (quelli precedenti sono in preview_panel) ───────
+  output$error_panel <- renderUI({
+    req(rv$error, rv$df_clean)
+    div(class = "wr-card",
+      div(style = "color:#991B1B; font-size:.9rem;", icon("circle-exclamation"), " ", rv$error))
+  })
 
   # ── Badge stato ───────────────────────────────────────────────────────────
   observe({
