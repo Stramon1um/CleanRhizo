@@ -8,7 +8,7 @@
 
 CleanRhizo is a free, browser-based application for cleaning, organizing, and exploring root morphology data exported from [WinRhizo](https://www.regentinstruments.com/assets/winrhizo_mostrecent.html) (Regent Instruments). The tool is built with R and Shiny and deployed as a static web application via the shinylive and WebR frameworks, meaning it runs entirely within the user's browser without requiring any server-side infrastructure, software installation, or data upload to external services.
 
-CleanRhizo addresses a recurring bottleneck in root phenotyping workflows: the raw WinRhizo output file requires multiple preprocessing steps (column selection, sub-header removal, treatment name decoding from sample identifiers, and format conversion) before it is suitable for downstream statistical analysis. The application automates these steps through a guided, step-by-step interface and produces tidy datasets in wide or long format, along with exploratory bar charts. CleanRhizo is available in English, Italian, Spanish, and French.
+CleanRhizo addresses a recurring bottleneck in root phenotyping workflows: the raw WinRhizo output file requires multiple preprocessing steps (column selection, sub-header removal, treatment name decoding from sample identifiers, and format conversion) before it is suitable for downstream statistical analysis. The application automates these steps through a guided, step-by-step interface and produces tidy datasets in wide or long format, along with a summary table and exploratory charts. CleanRhizo is available in English, Italian, Spanish, and French.
 
 ## Privacy
 
@@ -18,12 +18,13 @@ Like any web page, it is delivered by a hosting service (GitHub Pages), which re
 
 ## Workflow
 
-1. **Load** the `.txt` file exported by WinRhizo.
+1. **Load** the `.txt` file exported by WinRhizo, or try the app with the built-in synthetic example data.
 2. **Select columns** to keep. The main morphological traits are preselected: `Length(cm)`, `SurfArea(cm2)`, `AvgDiam(mm)`, `RootVolume(cm3)`, `Tips`, `Forks`, `Crossings`.
 3. **Clean**: sub-header rows are removed and columns are renamed (`SampleId`, `datetime`).
 4. **Assign treatments and replicates** decoded from the sample name (see below). Each detected treatment can be renamed manually.
 5. **Export** a tidy CSV in wide or long format (`parameter`, `value`).
-6. **Explore** with bar charts (mean ± SE per treatment, optional individual points), downloadable as PNG at 300 dpi.
+6. **Summarize**: a table with n, mean, SD and SE per treatment and parameter, downloadable as CSV.
+7. **Explore** with bars (mean ± SE), boxplots or points, in the treatment order you choose and optionally as % of control, with three color palettes (NPG, colorblind-friendly Okabe-Ito, grayscale). Charts are downloadable as PNG (300 dpi), PDF or SVG.
 
 ## Naming your samples in WinRhizo
 
@@ -39,9 +40,11 @@ Recommended convention: use `_` to join the words of the treatment name and `.` 
 
 ### Biological vs technical replicates
 
-With the Pot/Plant scheme the **pot** is the biological replicate (the experimental unit) and the **plant** is a technical replicate. In the exploratory chart, plants from the same pot are first averaged, so mean, SE and *n* refer to pots. The exported CSV keeps one row per plant, so you can model the pot level explicitly in your own analysis (e.g. by averaging per pot or with a mixed model including pot as a random effect).
+With the Pot/Plant scheme the **pot** is the biological replicate (the experimental unit) and the **plant** is a technical replicate. In the summary table and in the exploratory chart, plants from the same pot are first averaged, so mean, SD, SE and *n* refer to pots. The exported CSV keeps one row per plant, so you can model the pot level explicitly in your own analysis (e.g. by averaging per pot or with a mixed model including pot as a random effect).
 
-The chart is meant for quick quality control and is not a substitute for proper statistical analysis.
+With **% of control**, each replicate is divided by the mean of the first treatment in the list (names such as `CTRL` or `Control` are placed first by default, and you can change the order). The SE of the reference treatment therefore shows its own variability and does not include the uncertainty of the reference mean.
+
+The chart and the table are meant for quick quality control and are not a substitute for proper statistical analysis.
 
 ## Input file
 
@@ -56,9 +59,10 @@ The chart is meant for quick quality control and is not a substitute for proper 
 | `<name>_clean.csv` | selected columns, cleaned |
 | `<name>_treatments.csv` | plus `treatment` and `replicate` (or `pot` and `plant`) columns |
 | `<name>_final.csv` | final dataset, wide or long format |
-| `<name>_chart.png` | exploratory chart, 300 dpi |
+| `<name>_summary.csv` | n, mean, SD and SE per treatment and parameter |
+| `<name>_chart.png` / `.pdf` / `.svg` | exploratory chart (PNG at 300 dpi) |
 
-CSV files use `;` as separator and `.` as decimal mark.
+CSV files use `;` as separator and `.` as decimal mark. In the summary table, numbers have 5 significant digits, and SD and SE are empty when *n* = 1.
 
 ## How to cite
 

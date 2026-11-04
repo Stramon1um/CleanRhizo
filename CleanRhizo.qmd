@@ -114,6 +114,41 @@ COL_RENAME <- c(
   "Analysis Date Time" = "datetime"
 )
 
+# ── Dati di esempio sintetici, non misure reali ──────────────────────────────
+# Stesso contenuto di tests/data/example_winrhizo.txt (verificato dai test).
+EXAMPLE_WINRHIZO <- c(
+  "RHIZO 2021a\tAnalysis Date Time\tLength(cm)\tProjArea(cm2)\tSurfArea(cm2)\tAvgDiam(mm)\tRootVolume(cm3)\tTips\tForks\tCrossings",
+  "COLOR\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue",
+  "LINK\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue",
+  "DEV\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue",
+  "AXIS\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue\tValue",
+  "CTRL.1.1\t2026-03-11 10:01:00\t104.750\t9.428\t29.644\t0.830\t0.629\t209\t314\t20",
+  "CTRL.1.2\t2026-03-11 10:02:00\t106.250\t9.562\t30.069\t0.830\t0.638\t212\t318\t21",
+  "CTRL.2.1\t2026-03-12 10:03:00\t108.000\t9.720\t30.564\t0.840\t0.648\t216\t324\t21",
+  "CTRL.2.2\t2026-03-12 10:04:00\t109.500\t9.855\t30.988\t0.840\t0.657\t219\t328\t21",
+  "CTRL.3.1\t2026-03-13 10:05:00\t111.250\t10.012\t31.484\t0.850\t0.667\t222\t333\t22",
+  "CTRL.3.2\t2026-03-13 10:06:00\t112.750\t10.147\t31.908\t0.850\t0.676\t225\t338\t22",
+  "100_PPM_UREA.1.1\t2026-03-11 10:07:00\t144.750\t13.027\t40.964\t0.830\t0.869\t289\t434\t28",
+  "100_PPM_UREA.1.2\t2026-03-11 10:08:00\t146.250\t13.162\t41.389\t0.830\t0.878\t292\t438\t29",
+  "100_PPM_UREA.2.1\t2026-03-12 10:09:00\t148.000\t13.320\t41.884\t0.840\t0.888\t296\t444\t29",
+  "100_PPM_UREA.2.2\t2026-03-12 10:10:00\t149.500\t13.455\t42.308\t0.840\t0.897\t299\t448\t29",
+  "100_PPM_UREA.3.1\t2026-03-13 10:11:00\t151.250\t13.612\t42.804\t0.850\t0.907\t302\t453\t30",
+  "100_PPM_UREA.3.2\t2026-03-13 10:12:00\t152.750\t13.747\t43.228\t0.850\t0.916\t305\t458\t30",
+  "100_PPM_NH4.1.1\t2026-03-11 10:13:00\t88.400\t8.310\t26.105\t0.940\t0.613\t141\t212\t13",
+  "100_PPM_NH4.1.2\t2026-03-11 10:14:00\t92.100\t8.565\t26.909\t0.930\t0.626\t147\t221\t14",
+  "100_PPM_NH4.2.1\t2026-03-12 10:15:00\t96.700\t9.283\t29.164\t0.960\t0.700\t155\t232\t15",
+  "100_PPM_NH4.2.2\t2026-03-12 10:16:00\t101.300\t9.623\t30.233\t0.950\t0.718\t162\t243\t15",
+  "100_PPM_NH4.3.1\t2026-03-13 10:17:00\t84.900\t7.811\t24.538\t0.920\t0.564\t136\t204\t13",
+  "100_PPM_NH4.3.2\t2026-03-13 10:18:00\t90.600\t8.426\t26.470\t0.930\t0.615\t145\t217\t14",
+  "100_PPM_NO3.1.1\t2026-03-11 10:19:00\t171.200\t12.669\t39.800\t0.740\t0.736\t411\t582\t41",
+  "100_PPM_NO3.1.2\t2026-03-11 10:20:00\t165.800\t12.435\t39.066\t0.750\t0.732\t398\t564\t40",
+  "100_PPM_NO3.2.1\t2026-03-12 10:21:00\t182.600\t13.147\t41.303\t0.720\t0.743\t438\t621\t44",
+  "100_PPM_NO3.2.2\t2026-03-12 10:22:00\t189.400\t13.826\t43.436\t0.730\t0.793\t455\t644\t45",
+  "100_PPM_NO3.3.1\t2026-03-13 10:23:00\t158.300\t12.031\t37.796\t0.760\t0.718\t380\t538\t38",
+  "100_PPM_NO3.3.2\t2026-03-13 10:24:00\t163.700\t12.277\t38.571\t0.750\t0.723\t393\t557\t39"
+)
+EXAMPLE_SCHEME <- 2  # i campioni di esempio seguono Trattamento.Vaso.Pianta
+
 # ── Dizionario UI (it, en, es, fr) ────────────────────────────────────────────────────
 TR <- list(
   it = list(
@@ -145,6 +180,8 @@ TR <- list(
     step1            = "1 — Carica il file",
     file_placeholder = "Seleziona un file .txt esportato da WinRhizo…",
     file_btn         = "Sfoglia",
+    example_btn      = "Prova con dati di esempio",
+    example_note     = "Dati di esempio sintetici, non misure reali.",
     file_info        = function(nr, nc) paste0(nr, " campioni · ", nc, " colonne rilevate"),
     step2            = "2 — Seleziona le colonne da mantenere",
     sel_all          = "Seleziona tutte",
@@ -195,15 +232,43 @@ TR <- list(
     stat_rows        = "righe",
     stat_format      = "formato",
     final_preview    = "Anteprima file finale",
-    step6            = "6 — Grafico esplorativo",
+    step6            = "6 — Tabella riassuntiva",
+    summary_hint     = "Media, deviazione standard (SD), errore standard (SE) e n per trattamento, per tutti i parametri numerici. I trattamenti seguono l'ordine scelto al passaggio 7.",
+    summary_pot_note = "Schema Vaso/Pianta: le piante dello stesso vaso (repliche tecniche) vengono prima mediate per vaso. Media, SD, SE e n sono calcolati tra vasi (repliche biologiche).",
+    btn_dl_summary   = "Scarica tabella CSV",
+    step7            = "7 — Grafico esplorativo",
     chart_param_lbl  = "Seleziona i parametri da visualizzare:",
-    chart_hint       = "Media ± errore standard (SE) per ciascun trattamento. Solo a scopo di controllo qualità rapido — non sostituisce l'analisi statistica.",
-    chart_pot_note   = "Schema Vaso/Pianta: le piante dello stesso vaso (repliche tecniche) vengono prima mediate per vaso. Media, SE e n sono calcolati tra vasi (repliche biologiche); i punti del jitter sono i vasi.",
+    chart_hint       = "Solo a scopo di controllo qualità rapido — non sostituisce l'analisi statistica.",
+    chart_pot_note   = "Schema Vaso/Pianta: le piante dello stesso vaso (repliche tecniche) vengono prima mediate per vaso. Media, SE, box, punti e n sono calcolati tra vasi (repliche biologiche).",
+    chart_type_lbl   = "Tipo di grafico:",
+    chart_type_bar   = "Barre",
+    chart_type_bar_sub = "media ± SE",
+    chart_type_box   = "Boxplot",
+    chart_type_box_sub = "mediana, quartili, baffi",
+    chart_type_points = "Punti",
+    chart_type_points_sub = "ogni replica, media ± SE",
+    palette_lbl      = "Palette di colori:",
+    palette_npg_sub  = "colori vivaci, predefinita",
+    palette_okabe_sub = "adatta al daltonismo",
+    palette_gray     = "Scala di grigi",
+    palette_gray_sub = "per la stampa in bianco e nero",
+    order_lbl        = "Ordine dei trattamenti:",
+    order_hint       = "Il primo trattamento è il riferimento della vista % del controllo.",
+    order_left       = "Sposta a sinistra",
+    order_right      = "Sposta a destra",
+    pct_label        = "Mostra come % del controllo",
+    pct_sub          = "Ogni valore è diviso per la media del primo trattamento dell'elenco (= 100%)",
     btn_chart        = "Genera grafico",
     btn_dl_png       = "Scarica PNG",
+    btn_dl_pdf       = "Scarica PDF",
+    btn_dl_svg       = "Scarica SVG",
+    err_export       = "Questo formato non è disponibile in questo browser.",
     btn_clear        = "Cancella grafico",
     chart_no_params  = "Nessun parametro numerico disponibile nel file finale.",
     chart_ylab       = "Valore medio",
+    chart_ylab_value = "Valore",
+    chart_ylab_pct   = "% del controllo",
+    chart_no_ref     = "Media di riferimento non disponibile",
     jitter_label     = "Mostra punti individuali (jitter)",
     jitter_sub       = "Visualizza ogni singola misura come puntino, utile per individuare outlier o valutare la distribuzione",
     credits          = list(
@@ -242,6 +307,8 @@ TR <- list(
     step1            = "1 — Load file",
     file_placeholder = "Select a .txt file exported from WinRhizo…",
     file_btn         = "Browse",
+    example_btn      = "Try with example data",
+    example_note     = "Synthetic example data, not real measurements.",
     file_info        = function(nr, nc) paste0(nr, " samples · ", nc, " columns detected"),
     step2            = "2 — Select columns to keep",
     sel_all          = "Select all",
@@ -292,15 +359,43 @@ TR <- list(
     stat_rows        = "rows",
     stat_format      = "format",
     final_preview    = "Final file preview",
-    step6            = "6 — Exploratory chart",
+    step6            = "6 — Summary table",
+    summary_hint     = "Mean, standard deviation (SD), standard error (SE) and n per treatment, for all numeric parameters. Treatments follow the order chosen in step 7.",
+    summary_pot_note = "Pot/Plant scheme: plants from the same pot (technical replicates) are first averaged per pot. Mean, SD, SE and n are computed across pots (biological replicates).",
+    btn_dl_summary   = "Download table CSV",
+    step7            = "7 — Exploratory chart",
     chart_param_lbl  = "Select parameters to display:",
-    chart_hint       = "Mean ± standard error (SE) for each treatment. For quick quality control only — not a substitute for proper statistical analysis.",
-    chart_pot_note   = "Pot/Plant scheme: plants from the same pot (technical replicates) are first averaged per pot. Mean, SE and n are computed across pots (biological replicates); jitter points are pots.",
+    chart_hint       = "For quick quality control only — not a substitute for proper statistical analysis.",
+    chart_pot_note   = "Pot/Plant scheme: plants from the same pot (technical replicates) are first averaged per pot. Mean, SE, boxes, points and n are computed across pots (biological replicates).",
+    chart_type_lbl   = "Chart type:",
+    chart_type_bar   = "Bars",
+    chart_type_bar_sub = "mean ± SE",
+    chart_type_box   = "Boxplot",
+    chart_type_box_sub = "median, quartiles, whiskers",
+    chart_type_points = "Points",
+    chart_type_points_sub = "each replicate, mean ± SE",
+    palette_lbl      = "Color palette:",
+    palette_npg_sub  = "vivid colors, default",
+    palette_okabe_sub = "colorblind-friendly",
+    palette_gray     = "Grayscale",
+    palette_gray_sub = "for black-and-white printing",
+    order_lbl        = "Treatment order:",
+    order_hint       = "The first treatment is the reference for the % of control view.",
+    order_left       = "Move left",
+    order_right      = "Move right",
+    pct_label        = "Show as % of control",
+    pct_sub          = "Each value is divided by the mean of the first treatment in the list (= 100%)",
     btn_chart        = "Generate chart",
     btn_dl_png       = "Download PNG",
+    btn_dl_pdf       = "Download PDF",
+    btn_dl_svg       = "Download SVG",
+    err_export       = "This format is not available in this browser.",
     btn_clear        = "Clear chart",
     chart_no_params  = "No numeric parameters available in the final file.",
     chart_ylab       = "Mean value",
+    chart_ylab_value = "Value",
+    chart_ylab_pct   = "% of control",
+    chart_no_ref     = "Reference mean not available",
     jitter_label     = "Show individual data points (jitter)",
     jitter_sub       = "Overlay each measurement as a dot, useful to spot outliers or assess distribution",
     credits          = list(
@@ -339,6 +434,8 @@ TR <- list(
     step1            = "1 — Cargar archivo",
     file_placeholder = "Selecciona un archivo .txt exportado de WinRhizo…",
     file_btn         = "Examinar",
+    example_btn      = "Probar con datos de ejemplo",
+    example_note     = "Datos de ejemplo sintéticos, no mediciones reales.",
     file_info        = function(nr, nc) paste0(nr, " muestras · ", nc, " columnas detectadas"),
     step2            = "2 — Seleccionar columnas a conservar",
     sel_all          = "Seleccionar todo",
@@ -389,15 +486,43 @@ TR <- list(
     stat_rows        = "filas",
     stat_format      = "formato",
     final_preview    = "Vista previa del archivo final",
-    step6            = "6 — Gráfico exploratorio",
+    step6            = "6 — Tabla resumen",
+    summary_hint     = "Media, desviación estándar (SD), error estándar (SE) y n por tratamiento, para todos los parámetros numéricos. Los tratamientos siguen el orden elegido en el paso 7.",
+    summary_pot_note = "Esquema Maceta/Planta: las plantas de la misma maceta (réplicas técnicas) se promedian primero por maceta. Media, SD, SE y n se calculan entre macetas (réplicas biológicas).",
+    btn_dl_summary   = "Descargar tabla CSV",
+    step7            = "7 — Gráfico exploratorio",
     chart_param_lbl  = "Seleccionar parámetros a visualizar:",
-    chart_hint       = "Media ± error estándar (SE) por tratamiento. Solo para control de calidad rápido — no sustituye al análisis estadístico.",
-    chart_pot_note   = "Esquema Maceta/Planta: las plantas de la misma maceta (réplicas técnicas) se promedian primero por maceta. Media, SE y n se calculan entre macetas (réplicas biológicas); los puntos del jitter son las macetas.",
+    chart_hint       = "Solo para control de calidad rápido — no sustituye al análisis estadístico.",
+    chart_pot_note   = "Esquema Maceta/Planta: las plantas de la misma maceta (réplicas técnicas) se promedian primero por maceta. Media, SE, cajas, puntos y n se calculan entre macetas (réplicas biológicas).",
+    chart_type_lbl   = "Tipo de gráfico:",
+    chart_type_bar   = "Barras",
+    chart_type_bar_sub = "media ± SE",
+    chart_type_box   = "Boxplot",
+    chart_type_box_sub = "mediana, cuartiles, bigotes",
+    chart_type_points = "Puntos",
+    chart_type_points_sub = "cada réplica, media ± SE",
+    palette_lbl      = "Paleta de colores:",
+    palette_npg_sub  = "colores vivos, predeterminada",
+    palette_okabe_sub = "apta para daltonismo",
+    palette_gray     = "Escala de grises",
+    palette_gray_sub = "para impresión en blanco y negro",
+    order_lbl        = "Orden de los tratamientos:",
+    order_hint       = "El primer tratamiento es la referencia de la vista % del control.",
+    order_left       = "Mover a la izquierda",
+    order_right      = "Mover a la derecha",
+    pct_label        = "Mostrar como % del control",
+    pct_sub          = "Cada valor se divide por la media del primer tratamiento de la lista (= 100%)",
     btn_chart        = "Generar gráfico",
     btn_dl_png       = "Descargar PNG",
+    btn_dl_pdf       = "Descargar PDF",
+    btn_dl_svg       = "Descargar SVG",
+    err_export       = "Este formato no está disponible en este navegador.",
     btn_clear        = "Borrar gráfico",
     chart_no_params  = "No hay parámetros numéricos disponibles en el archivo final.",
     chart_ylab       = "Valor medio",
+    chart_ylab_value = "Valor",
+    chart_ylab_pct   = "% del control",
+    chart_no_ref     = "Media de referencia no disponible",
     jitter_label     = "Mostrar puntos individuales (jitter)",
     jitter_sub       = "Superponer cada medición como un punto, útil para detectar valores atípicos",
     credits          = list(
@@ -436,6 +561,8 @@ TR <- list(
     step1            = "1 — Charger le fichier",
     file_placeholder = "Sélectionnez un fichier .txt exporté de WinRhizo…",
     file_btn         = "Parcourir",
+    example_btn      = "Essayer avec des données d'exemple",
+    example_note     = "Données d'exemple synthétiques, pas de vraies mesures.",
     file_info        = function(nr, nc) paste0(nr, " échantillons · ", nc, " colonnes détectées"),
     step2            = "2 — Sélectionner les colonnes à conserver",
     sel_all          = "Tout sélectionner",
@@ -486,15 +613,43 @@ TR <- list(
     stat_rows        = "lignes",
     stat_format      = "format",
     final_preview    = "Aperçu du fichier final",
-    step6            = "6 — Graphique exploratoire",
+    step6            = "6 — Tableau récapitulatif",
+    summary_hint     = "Moyenne, écart type (SD), erreur standard (SE) et n par traitement, pour tous les paramètres numériques. Les traitements suivent l'ordre choisi à l'étape 7.",
+    summary_pot_note = "Schéma Pot/Plante : les plantes d'un même pot (répétitions techniques) sont d'abord moyennées par pot. Moyenne, SD, SE et n sont calculés entre pots (répétitions biologiques).",
+    btn_dl_summary   = "Télécharger le tableau CSV",
+    step7            = "7 — Graphique exploratoire",
     chart_param_lbl  = "Sélectionner les paramètres à afficher :",
-    chart_hint       = "Moyenne ± erreur standard (SE) par traitement. À des fins de contrôle qualité uniquement — ne remplace pas une analyse statistique.",
-    chart_pot_note   = "Schéma Pot/Plante : les plantes d'un même pot (répétitions techniques) sont d'abord moyennées par pot. Moyenne, SE et n sont calculés entre pots (répétitions biologiques) ; les points du jitter sont les pots.",
+    chart_hint       = "À des fins de contrôle qualité uniquement — ne remplace pas une analyse statistique.",
+    chart_pot_note   = "Schéma Pot/Plante : les plantes d'un même pot (répétitions techniques) sont d'abord moyennées par pot. Moyenne, SE, boîtes, points et n sont calculés entre pots (répétitions biologiques).",
+    chart_type_lbl   = "Type de graphique :",
+    chart_type_bar   = "Barres",
+    chart_type_bar_sub = "moyenne ± SE",
+    chart_type_box   = "Boxplot",
+    chart_type_box_sub = "médiane, quartiles, moustaches",
+    chart_type_points = "Points",
+    chart_type_points_sub = "chaque réplique, moyenne ± SE",
+    palette_lbl      = "Palette de couleurs :",
+    palette_npg_sub  = "couleurs vives, par défaut",
+    palette_okabe_sub = "adaptée au daltonisme",
+    palette_gray     = "Niveaux de gris",
+    palette_gray_sub = "pour l'impression en noir et blanc",
+    order_lbl        = "Ordre des traitements :",
+    order_hint       = "Le premier traitement est la référence de la vue % du témoin.",
+    order_left       = "Déplacer à gauche",
+    order_right      = "Déplacer à droite",
+    pct_label        = "Afficher en % du témoin",
+    pct_sub          = "Chaque valeur est divisée par la moyenne du premier traitement de la liste (= 100%)",
     btn_chart        = "Générer le graphique",
     btn_dl_png       = "Télécharger PNG",
+    btn_dl_pdf       = "Télécharger PDF",
+    btn_dl_svg       = "Télécharger SVG",
+    err_export       = "Ce format n'est pas disponible dans ce navigateur.",
     btn_clear        = "Effacer le graphique",
     chart_no_params  = "Aucun paramètre numérique disponible dans le fichier final.",
     chart_ylab       = "Valeur moyenne",
+    chart_ylab_value = "Valeur",
+    chart_ylab_pct   = "% du témoin",
+    chart_no_ref     = "Moyenne de référence non disponible",
     jitter_label     = "Afficher les points individuels (jitter)",
     jitter_sub       = "Superposer chaque mesure sous forme de point, utile pour repérer les valeurs aberrantes",
     credits          = list(
@@ -736,6 +891,63 @@ collapse_to_unit <- function(df, param, trt_col = "treatment") {
   out
 }
 
+# ── Ordine dei trattamenti ───────────────────────────────────────────────────
+# Predefinito: i nomi che sembrano un controllo per primi, poi ordine alfabetico.
+# L'ordine scelto dall'utente ha la precedenza; i nomi che non esistono più
+# vengono scartati e quelli nuovi vanno in coda.
+CONTROL_PATTERN <- "(^|[_. -])(ctrl|ctr|control|controllo|controlli|contr\u00f4le|controle|t\u00e9moin|temoin|testigo|testimone|ck|mock|untreated)($|[_. -])"
+
+order_treatments <- function(treatments, preferred = NULL) {
+  u    <- sort(unique(as.character(treatments)))
+  ctrl <- u[grepl(CONTROL_PATTERN, u, ignore.case = TRUE)]
+  default <- c(ctrl, setdiff(u, ctrl))
+  c(intersect(preferred, u), setdiff(default, preferred))
+}
+
+# ── Tabella riassuntiva ──────────────────────────────────────────────────────
+# Stessa unità sperimentale del grafico (vasi, se presenti). Con n < 2, SD e SE
+# non sono definiti e restano vuoti.
+summary_table <- function(df, params, trt_col = "treatment", trt_order = NULL) {
+  trts <- order_treatments(df[[trt_col]], trt_order)
+  rows <- lapply(params, function(p) {
+    unit_df <- collapse_to_unit(df, p, trt_col)
+    do.call(rbind, lapply(trts, function(tr) {
+      v <- if (is.null(unit_df)) numeric(0) else unit_df[[p]][which(unit_df[[trt_col]] == tr)]
+      v <- v[!is.na(v)]
+      n <- length(v)
+      data.frame(parameter = p, treatment = tr, n = n,
+                 mean = if (n > 0) mean(v) else NA_real_,
+                 sd   = if (n > 1) sd(v) else NA_real_,
+                 se   = if (n > 1) sd(v) / sqrt(n) else NA_real_,
+                 stringsAsFactors = FALSE)
+    }))
+  })
+  out <- do.call(rbind, rows)
+  rownames(out) <- NULL
+  out
+}
+
+# 5 cifre significative, senza notazione scientifica (100000, non 1e+05)
+format_summary <- function(tbl) {
+  fmt <- function(x) {
+    out <- rep(NA_character_, length(x))
+    out[!is.na(x)] <- vapply(x[!is.na(x)], format, "", digits = 5, scientific = FALSE, trim = TRUE)
+    out
+  }
+  for (cn in c("mean", "sd", "se")) tbl[[cn]] <- fmt(tbl[[cn]])
+  tbl
+}
+
+# ── Valori come % della media del trattamento di riferimento ─────────────────
+# NULL se il riferimento non ha dati o ha media non positiva (divisione senza senso).
+to_pct_of_control <- function(unit_df, param, ref, trt_col = "treatment") {
+  v <- suppressWarnings(as.numeric(unit_df[[param]]))
+  m <- mean(v[which(unit_df[[trt_col]] == ref)], na.rm = TRUE)
+  if (!is.finite(m) || m <= 0) return(NULL)
+  unit_df[[param]] <- v / m * 100
+  unit_df
+}
+
 # ── Encoder base64 (pura base R, nessuna dipendenza esterna) ─────────────────
 base64_encode_raw <- function(raw_bytes) {
   alphabet <- strsplit("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/", "")[[1]]
@@ -756,7 +968,6 @@ base64_encode_raw <- function(raw_bytes) {
   paste(out, collapse = "")
 }
 
-# ── Rendering grafico a barre con error bar (grafica base R) ─────────────────
 # ── Estrae l'unità di misura dal nome colonna, es. "Length(cm)" → "cm" ───────
 extract_unit <- function(param_name) {
   m <- regmatches(param_name, regexpr("\\(([^)]+)\\)\\s*$", param_name))
@@ -764,26 +975,51 @@ extract_unit <- function(param_name) {
   sub("^\\((.+)\\)$", "\\1", m)
 }
 
-draw_bar_chart <- function(df, params, trt_col = "treatment", ylab = "Mean value",
-                            show_jitter = FALSE) {
+# ── Palette dei trattamenti ──────────────────────────────────────────────────
+# npg: ggsci::pal_npg() (Nature Publishing Group), molto usata in figure di biologia.
+# okabe: Okabe-Ito senza il nero, distinguibile con deficit della visione dei colori.
+# gray: generata sul numero di trattamenti, per la stampa in bianco e nero.
+# Oltre il numero di colori disponibili, npg e okabe ricominciano dall'inizio.
+PALETTES <- list(
+  npg   = c("#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F",
+            "#8491B4", "#91D1C2", "#DC0000", "#7E6148", "#B09C85"),
+  okabe = c("#E69F00", "#56B4E9", "#009E73", "#F0E442",
+            "#0072B2", "#D55E00", "#CC79A7", "#999999")
+)
+DEFAULT_PALETTE <- "npg"
+
+get_palette <- function(name, n) {
+  base <- if (identical(name, "gray")) gray.colors(max(n, 1), start = 0.2, end = 0.85)
+          else if (!is.null(PALETTES[[name]])) PALETTES[[name]]
+          else PALETTES[[DEFAULT_PALETTE]]
+  rep_len(adjustcolor(base, alpha.f = 0.8), n)
+}
+
+# Etichette del grafico nella lingua dell'interfaccia
+chart_labels <- function(tx) {
+  list(mean = tx$chart_ylab, value = tx$chart_ylab_value,
+       pct = tx$chart_ylab_pct, no_ref = tx$chart_no_ref)
+}
+
+# ── Grafico esplorativo (grafica base R): barre, boxplot o punti ─────────────
+# Tutto è calcolato sull'unità sperimentale (vasi, se presenti).
+draw_chart <- function(df, params, trt_col = "treatment", type = "bar",
+                       show_jitter = FALSE, trt_order = NULL, pct = FALSE,
+                       palette = DEFAULT_PALETTE, labels = chart_labels(TR$en)) {
   set.seed(1)  # jitter riproducibile: stessi dati, stessa figura
   # Stile fisso "theme_bw": sfondo sempre bianco, indipendente dal tema dell'app,
-  # cosi' il PNG scaricato e' sempre leggibile e stampabile.
-  # Palette: ggsci::pal_npg() (Nature Publishing Group), alpha = 0.8 — molto
-  # usata in figure di biologia/Nature, 10 colori distinti.
-  pal_npg_base <- c("#E64B35", "#4DBBD5", "#00A087", "#3C5488", "#F39B7F",
-                     "#8491B4", "#91D1C2", "#DC0000", "#7E6148", "#B09C85")
-  pal      <- adjustcolor(pal_npg_base, alpha.f = 0.8)
+  # cosi' il file scaricato e' sempre leggibile e stampabile.
   fg       <- "#1A1A1A"          # testo/assi: quasi nero, come theme_bw
   major_gr <- "#E5E5E5"          # griglia major (panel.grid.major)
   minor_gr <- "#F0F0F0"          # griglia minor (panel.grid.minor)
   panel_bg <- "#FFFFFF"          # panel.background: bianco puro
   plot_bg  <- "#FFFFFF"          # plot.background: bianco puro
 
-  # Palette condivisa: stesso trattamento → stesso colore in ogni pannello
+  # Palette condivisa: stesso trattamento → stesso colore in ogni pannello,
+  # anche quando cambia l'ordine
   all_treatments <- sort(unique(as.character(df[[trt_col]])))
-  trt_colors <- setNames(pal[((seq_along(all_treatments) - 1) %% length(pal)) + 1],
-                          all_treatments)
+  trt_colors <- setNames(get_palette(palette, length(all_treatments)), all_treatments)
+  trt_levels <- order_treatments(df[[trt_col]], trt_order)
 
   par(bg = plot_bg, col.axis = fg, col.lab = fg, col.main = fg, fg = fg,
       font.main = 1, cex.main = 1.4, cex.lab = 1.3, cex.axis = 1.2)
@@ -801,77 +1037,116 @@ draw_bar_chart <- function(df, params, trt_col = "treatment", ylab = "Mean value
     p   <- params[i]
     unit_df <- collapse_to_unit(df, p, trt_col)
     if (is.null(unit_df)) next
+
+    if (pct) {
+      unit_df <- to_pct_of_control(unit_df, p, trt_levels[1], trt_col)
+      if (is.null(unit_df)) {
+        plot.new()
+        title(main = p, cex.main = 1.4, col.main = fg, font.main = 2)
+        text(0.5, 0.5, labels$no_ref, col = fg, cex = 1.1)
+        next
+      }
+    }
+
     agg <- compute_mean_se(unit_df, p, trt_col)
     if (is.null(agg) || !nrow(agg)) next
+    agg <- agg[match(intersect(trt_levels, agg$treatment), agg$treatment), ]
 
     bar_cols <- trt_colors[agg$treatment]
     n_bars   <- nrow(agg)
+    x_pos    <- seq(0.7, by = 1.2, length.out = n_bars)  # come barplot(space = 0.2)
+    has_se   <- !is.na(agg$se) & agg$se > 0
 
-    # Punti individuali (jitter) = unità sperimentali (vasi se presenti),
-    # calcolati prima per includerli nello ylim
+    # Valori delle unità sperimentali, calcolati prima per includerli nello ylim
     raw_vals <- suppressWarnings(as.numeric(unit_df[[p]]))
     raw_trt  <- as.character(unit_df[[trt_col]])
     ok_pts   <- !is.na(raw_vals) & !is.na(raw_trt)
     pts_vals <- raw_vals[ok_pts]
     pts_trt  <- raw_trt[ok_pts]
 
-    ylim_max <- max(agg$mean + agg$se, na.rm = TRUE) * 1.18
-    if (show_jitter && length(pts_vals)) {
-      ylim_max <- max(ylim_max, max(pts_vals, na.rm = TRUE) * 1.1)
+    if (type == "bar") {
+      ylim_max <- max(agg$mean + agg$se, na.rm = TRUE) * 1.18
+      if (show_jitter && length(pts_vals)) {
+        ylim_max <- max(ylim_max, max(pts_vals, na.rm = TRUE) * 1.1)
+      }
+      ylim <- c(0, ylim_max)
+    } else {
+      # Boxplot e punti: asse sull'intervallo dei dati, per leggere la dispersione
+      rng <- range(pts_vals, agg$mean + agg$se, agg$mean - agg$se)
+      pad <- if (diff(rng) > 0) diff(rng) * 0.12 else max(abs(rng[1]) * 0.1, 1)
+      ylim <- c(if (rng[1] >= 0) max(rng[1] - pad, 0) else rng[1] - pad, rng[2] + pad)
     }
 
     # 1) pannello vuoto con sfondo bianco (panel.background)
     plot.new()
-    plot.window(xlim = c(0.2, n_bars * 1.2 + 0.2), ylim = c(0, ylim_max))
+    plot.window(xlim = c(0.2, n_bars * 1.2 + 0.2), ylim = ylim)
     rect(par("usr")[1], par("usr")[3], par("usr")[2], par("usr")[4],
          col = panel_bg, border = NA)
 
-    # 2) griglia minor + major (sotto le barre, come in ggplot)
-    y_major <- pretty(c(0, ylim_max))
-    y_major <- y_major[y_major >= 0 & y_major <= ylim_max]
+    # 2) griglia minor + major (sotto i dati, come in ggplot)
+    y_major <- pretty(ylim)
+    y_major <- y_major[y_major >= ylim[1] & y_major <= ylim[2]]
     y_minor <- (head(y_major, -1) + tail(y_major, -1)) / 2
     abline(h = y_minor, col = minor_gr, lwd = 0.7)
     abline(h = y_major, col = major_gr, lwd = 1)
+    if (pct) abline(h = 100, col = fg, lty = 2, lwd = 1)
 
-    # 3) barre colorate per trattamento, bordo nero sottile
-    bp <- barplot(agg$mean, col = bar_cols, border = "#1A1A1A", lwd = 0.9,
-                  ylim = c(0, ylim_max), add = TRUE,
-                  ylab = "", main = "", names.arg = rep("", n_bars),
-                  axes = FALSE)
-
-    # 3b) jitter dei dati individuali: punti piccoli, semi-trasparenti, grigio
-    # scuro neutro per non competere visivamente con il colore delle barre.
-    if (show_jitter && length(pts_vals)) {
-      bar_x <- setNames(as.numeric(bp), agg$treatment)
-      jx <- bar_x[pts_trt] + runif(length(pts_trt), -0.13, 0.13)
+    draw_se <- function() {
+      if (!any(has_se)) return(invisible())
+      low <- agg$mean[has_se] - agg$se[has_se]
+      if (type == "bar") low <- pmax(low, 0)
+      arrows(x0 = x_pos[has_se], y0 = agg$mean[has_se], x1 = x_pos[has_se],
+             y1 = agg$mean[has_se] + agg$se[has_se],
+             angle = 90, length = 0.08, col = fg, lwd = 1.6)
+      arrows(x0 = x_pos[has_se], y0 = agg$mean[has_se], x1 = x_pos[has_se],
+             y1 = low, angle = 90, length = 0.08, col = fg, lwd = 1.6)
+    }
+    # Punti individuali: piccoli, semi-trasparenti, grigio scuro neutro per non
+    # competere visivamente con il colore di barre e box.
+    draw_jitter <- function() {
+      if (!length(pts_vals)) return(invisible())
+      jx <- setNames(x_pos, agg$treatment)[pts_trt] + runif(length(pts_trt), -0.13, 0.13)
       points(jx, pts_vals, pch = 21, bg = adjustcolor("#1A1A1A", alpha.f = 0.45),
              col = adjustcolor("#1A1A1A", alpha.f = 0.6), cex = 0.85, lwd = 0.6)
     }
 
-    # 4) error bar (sopra i punti jitter, sempre ben visibili)
+    # 3) dati: la barra d'errore è sopra i punti, sempre ben visibile
     # (solo dove SE > 0: con n = 1 non c'è barra d'errore)
-    has_se <- !is.na(agg$se) & agg$se > 0
-    if (any(has_se)) {
-      arrows(x0 = bp[has_se], y0 = agg$mean[has_se], x1 = bp[has_se],
-             y1 = agg$mean[has_se] + agg$se[has_se],
-             angle = 90, length = 0.08, col = fg, lwd = 1.6)
-      arrows(x0 = bp[has_se], y0 = agg$mean[has_se], x1 = bp[has_se],
-             y1 = pmax(agg$mean[has_se] - agg$se[has_se], 0),
-             angle = 90, length = 0.08, col = fg, lwd = 1.6)
+    if (type == "bar") {
+      barplot(agg$mean, col = bar_cols, border = "#1A1A1A", lwd = 0.9,
+              ylim = ylim, add = TRUE, ylab = "", main = "",
+              names.arg = rep("", n_bars), axes = FALSE)
+      if (show_jitter) draw_jitter()
+      draw_se()
+    } else if (type == "box") {
+      # Con il jitter i valori estremi sono già tra i punti: niente doppioni
+      boxplot(split(pts_vals, factor(pts_trt, levels = agg$treatment)),
+              at = x_pos, add = TRUE, axes = FALSE, names = rep("", n_bars),
+              col = bar_cols, border = fg, lwd = 0.9, outline = !show_jitter)
+      if (show_jitter) draw_jitter()
+    } else {
+      jx <- setNames(x_pos, agg$treatment)[pts_trt] + runif(length(pts_trt), -0.18, 0.18)
+      points(jx, pts_vals, pch = 21, bg = trt_colors[pts_trt], col = fg, cex = 1.3, lwd = 0.7)
+      segments(x_pos - 0.32, agg$mean, x_pos + 0.32, agg$mean, col = fg, lwd = 2.4)
+      draw_se()
     }
 
     # Etichetta asse Y con unità di misura tra parentesi quadre, se presente
     unit      <- extract_unit(p)
-    ylab_full <- if (!is.null(unit)) paste0(ylab, " [", unit, "]") else ylab
+    ylab_full <- if (pct) paste0(labels$pct, " (", trt_levels[1], ")")
+                 else {
+                   base <- if (type == "bar") labels$mean else labels$value
+                   if (!is.null(unit)) paste0(base, " [", unit, "]") else base
+                 }
 
-    # 5) etichette asse X ruotate di 30 gradi (testo posizionato manualmente)
+    # 4) etichette asse X ruotate di 30 gradi (testo posizionato manualmente)
     usr <- par("usr")
     y_off <- (usr[4] - usr[3]) * 0.03
-    text(x = bp, y = usr[3] - y_off,
+    text(x = x_pos, y = usr[3] - y_off,
          labels = paste0(agg$treatment, " (n=", agg$n, ")"),
          srt = 30, adj = c(1, 1), xpd = TRUE, cex = 1.2, col = fg)
 
-    # 6) assi e bordo pannello (panel.border)
+    # 5) assi e bordo pannello (panel.border)
     axis(2, at = y_major, col = fg, col.axis = fg, cex.axis = 1.2, las = 1, mgp = c(4, 0.9, 0))
     box(col = fg, lwd = 1)
     title(ylab = ylab_full, cex.lab = 1.3, col.lab = fg)
@@ -880,6 +1155,25 @@ draw_bar_chart <- function(df, params, trt_col = "treatment", ylab = "Mean value
   par(mfrow = c(1, 1))
 
   invisible(trt_colors)
+}
+
+# Disegna il grafico su file. Stesse dimensioni per tutti i formati.
+render_chart_file <- function(spec, path, device = "png", err_msg = "Export failed") {
+  n_p   <- length(spec$params)
+  n_col <- if (n_p > 1) 2 else 1
+  w <- 5.2 * n_col
+  h <- 4.6 * ceiling(n_p / n_col)
+  # png a 300 dpi: evita la sgranatura visibile quando c'è un solo parametro.
+  # pdf con codifica WinAnsi: copre gli accenti e il simbolo dell'euro.
+  before <- dev.cur()
+  suppressWarnings(switch(device,
+    png = png(path, width = w, height = h, units = "in", res = 300),
+    pdf = pdf(path, width = w, height = h, useDingbats = FALSE, encoding = "WinAnsi"),
+    svg = svg(path, width = w, height = h)))
+  # Senza cairo svg() non apre alcun device e avvisa soltanto
+  if (dev.cur() == before) stop(err_msg, call. = FALSE)
+  tryCatch(do.call(draw_chart, spec), finally = dev.off())
+  invisible(path)
 }
 
 # ── Parametri numerici disponibili per il grafico (dati wide) ────────────────
@@ -1069,6 +1363,27 @@ ui <- page_fluid(
     }
     .chart-wrap img { width: 100%; height: auto; display: block; border-radius: 4px; }
     .chart-hint { font-size: .82rem; color: #5A6B58; margin-bottom: 1rem; }
+    #example_btn { display: inline-block; margin-top: .6rem; font-size: .92rem; font-weight: 600; color: #3A6B35; }
+    .chart-type-grid { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
+    .chart-type-card {
+      flex: 1; min-width: 150px; padding: .6rem .9rem; text-align: left;
+      border: 1.5px solid #C5D4C2; border-radius: 8px; background: #fff;
+      cursor: pointer; transition: all .12s;
+    }
+    .chart-type-card.active { border-color: #0E7490; background: #E0F4F8; box-shadow: 0 0 0 1px #0E7490; }
+    .chart-type-title { font-size: .9rem; font-weight: 700; color: #0C4A5C; }
+    .chart-type-sub   { font-size: .78rem; color: #5A6B58; margin-top: .1rem; }
+    .palette-swatches { display: flex; gap: 3px; margin-top: .4rem; }
+    .palette-swatch { width: 1rem; height: .7rem; border-radius: 2px; border: 1px solid rgba(0,0,0,.25); }
+    .trt-order-list { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .4rem; }
+    .trt-order-item {
+      display: inline-flex; align-items: center; gap: .25rem; padding: .28rem .4rem;
+      border: 1.5px solid #C5D4C2; border-radius: 8px; background: #fff;
+      font-size: .9rem; font-weight: 500; color: #374151;
+    }
+    .trt-move { border: none; background: none; color: #0E7490; cursor: pointer; padding: .1rem .3rem; font-size: .75rem; line-height: 1; }
+    .trt-order-item:first-child .trt-move-left,
+    .trt-order-item:last-child  .trt-move-right { visibility: hidden; }
     /* ── dark mode ─────────────────────────────────────────────────────────── */
     body.dark, body.dark html { background: #141A13 !important; color: #D8E8D5 !important; }
     body.dark .wr-card { background: #1E261D; border-color: #334430; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
@@ -1144,6 +1459,13 @@ ui <- page_fluid(
     body.dark #chart_btn { background: #0E7490; } body.dark #chart_btn:hover { background: #155E75; }
     body.dark .chart-wrap { background: #1E261D; border-color: #334430; }
     body.dark .chart-hint { color: #7A9975; }
+    body.dark #example_btn { color: #6FCF7F; }
+    body.dark .chart-type-card { background: #1E261D; border-color: #334430; }
+    body.dark .chart-type-card.active { border-color: #22B8CF; background: #122A30; box-shadow: 0 0 0 1px #22B8CF; }
+    body.dark .chart-type-title { color: #67E8F9; }
+    body.dark .chart-type-sub   { color: #7A9975; }
+    body.dark .trt-order-item { background: #1E261D; border-color: #334430; color: #C5D8C2; }
+    body.dark .trt-move { color: #67E8F9; }
     body.dark .shiny-table-output table,
     body.dark table.table,
     body.dark table {
@@ -1263,6 +1585,36 @@ ui <- page_fluid(
       Shiny.setInputValue('show_jitter', on, {priority: 'event'});
     }
 
+    function togglePct() {
+      var el = document.getElementById('pct-toggle');
+      var on = el.classList.toggle('on');
+      Shiny.setInputValue('show_pct', on, {priority: 'event'});
+    }
+
+    function setChartChoice(el, input, value) {
+      el.parentNode.querySelectorAll('.chart-type-card').forEach(function(c) {
+        c.classList.toggle('active', c === el);
+      });
+      Shiny.setInputValue(input, value, {priority: 'event'});
+    }
+
+    // Sposta l'elemento vicino, non quello cliccato: il pulsante resta a fuoco.
+    function moveTrt(btn, dir) {
+      var item = btn.closest('.trt-order-item');
+      var list = item.parentNode;
+      if (dir < 0 && item.previousElementSibling) {
+        list.insertBefore(item.previousElementSibling, item.nextElementSibling);
+      }
+      if (dir > 0 && item.nextElementSibling) {
+        list.insertBefore(item.nextElementSibling, item);
+      }
+      var order = [];
+      list.querySelectorAll('.trt-order-item').forEach(function(t) {
+        order.push(t.getAttribute('data-trt'));
+      });
+      Shiny.setInputValue('trt_order', order, {priority: 'event'});
+    }
+
     function toggleChartParam(el) {
       el.classList.toggle('active');
       el.classList.toggle('excluded');
@@ -1273,9 +1625,9 @@ ui <- page_fluid(
       Shiny.setInputValue('chart_params', sel, {priority: 'event'});
     }
 
-    Shiny.addCustomMessageHandler('downloadPNG', function(msg) {
+    Shiny.addCustomMessageHandler('downloadFile', function(msg) {
       var link = document.createElement('a');
-      link.href = 'data:image/png;base64,' + msg.data;
+      link.href = 'data:' + msg.mime + ';base64,' + msg.data;
       link.download = msg.filename;
       document.body.appendChild(link);
       link.click();
@@ -1312,6 +1664,7 @@ ui <- page_fluid(
   uiOutput("preview_panel"),
   uiOutput("treatment_panel"),
   uiOutput("pivot_panel"),
+  uiOutput("summary_panel"),
   uiOutput("error_panel"),
   uiOutput("chart_panel"),
 
@@ -1327,9 +1680,15 @@ server <- function(input, output, session) {
   rv <- reactiveValues(
     df_raw    = NULL, df_clean = NULL, df_trt = NULL, df_final = NULL,
     error     = NULL, base_name = NULL, chart_png_b64 = NULL,
+    chart_spec = NULL,  # argomenti dell'ultimo grafico, riusati per PDF e SVG
+    is_example = FALSE, # TRUE quando i dati caricati sono quelli di esempio
     upload_n  = 0L,   # contatore upload: rende univoci gli ID dei campi trattamento
     sel_cols  = NULL  # ultima selezione colonne, conservata ai re-render
   )
+
+  # Schema del nome campione: lo sceglie l'utente, o i dati di esempio
+  scheme <- reactiveVal(1)
+  observeEvent(input$sampleid_scheme, { scheme(input$sampleid_scheme) }, priority = 10)
 
   lang <- reactive({ if (is.null(input$ui_lang)) "en" else input$ui_lang })
   t    <- reactive({ TR[[lang()]] })
@@ -1390,7 +1749,7 @@ server <- function(input, output, session) {
       tags$a(href = "https://www.mauromaver.eu", target = "_blank",
              style = "color:#3A6B35; font-weight:700; text-decoration:underline;", "Mauro Maver"),
       " · ",
-      tags$span(style = "color:#9CA3AF; font-size:.88rem;", "v.1.1.1"),
+      tags$span(style = "color:#9CA3AF; font-size:.88rem;", "v.1.2"),
       cr$bug,
       tags$a(href = "https://github.com/Stramon1um", target = "_blank",
              style = "color:#3A6B35; font-weight:600; text-decoration:underline;", "GitHub"),
@@ -1408,23 +1767,40 @@ server <- function(input, output, session) {
       p(class = "section-label", tx$step1),
       fileInput("file_in", label = NULL, accept = c(".txt", "text/plain"),
                 placeholder = tx$file_placeholder, buttonLabel = tx$file_btn),
+      actionLink("example_btn", tx$example_btn, icon = icon("seedling")),
       uiOutput("file_info_chip")
     )
   })
 
-  observeEvent(input$file_in, {
+  load_data <- function(path, base_name, is_example = FALSE) {
     rv$df_raw <- rv$df_clean <- rv$df_trt <- rv$df_final <- rv$error <- rv$chart_png_b64 <- NULL
     rv$upload_n <- rv$upload_n + 1L
     rv$sel_cols <- NULL
+    rv$is_example <- is_example
     tryCatch({
-      rv$df_raw    <- parse_winrhizo(input$file_in$datapath)
-      rv$base_name <- sub("\\.[^.]+$", "", input$file_in$name)
+      rv$df_raw    <- parse_winrhizo(path)
+      rv$base_name <- base_name
     }, error = function(e) rv$error <- conditionMessage(e))
+  }
+
+  observeEvent(input$file_in, {
+    load_data(input$file_in$datapath, sub("\\.[^.]+$", "", input$file_in$name))
+  })
+
+  observeEvent(input$example_btn, {
+    f <- tempfile(fileext = ".txt")
+    writeLines(EXAMPLE_WINRHIZO, f)
+    scheme(EXAMPLE_SCHEME)
+    load_data(f, "example_winrhizo", is_example = TRUE)
+    unlink(f)
   })
 
   output$file_info_chip <- renderUI({
     req(rv$df_raw)
-    div(class = "file-chip", t()$file_info(nrow(rv$df_raw), ncol(rv$df_raw)))
+    tagList(
+      div(class = "file-chip", t()$file_info(nrow(rv$df_raw), ncol(rv$df_raw))),
+      if (rv$is_example) p(class = "chart-hint", style = "margin:.4rem 0 0;", t()$example_note)
+    )
   })
 
   # ── Step 2 ────────────────────────────────────────────────────────────────
@@ -1549,7 +1925,7 @@ server <- function(input, output, session) {
     samples  <- rv$df_clean[[sid_col]]
     up_n     <- isolate(rv$upload_n)
 
-    n_levels <- if (!is.null(input$sampleid_scheme)) input$sampleid_scheme else 1
+    n_levels <- scheme()
 
     manual_panel <- NULL
     manual_warning <- NULL
@@ -1719,7 +2095,7 @@ server <- function(input, output, session) {
       df       <- rv$df_clean
       sid_col  <- if ("SampleId" %in% colnames(df)) "SampleId" else colnames(df)[1]
       samples  <- df[[sid_col]]
-      n_levels <- if (!is.null(input$sampleid_scheme)) input$sampleid_scheme else 1
+      n_levels <- scheme()
 
       if (n_levels == 3) {
         ref_sample <- samples[1]
@@ -1851,7 +2227,38 @@ server <- function(input, output, session) {
   output$final_preview_tbl <- renderTable({ req(rv$df_final); rv$df_final },
     striped = FALSE, hover = TRUE, bordered = FALSE, spacing = "xs", na = "")
 
-  # ── Step 6: Grafico esplorativo ──────────────────────────────────────────
+  # ── Step 6: Tabella riassuntiva ──────────────────────────────────────────
+  # Dati wide del passaggio 4, come il grafico: non dipende dal formato finale.
+  summary_df <- reactive({
+    req(rv$df_trt)
+    format_summary(summary_table(rv$df_trt, get_available_chart_params(rv$df_trt),
+                                 trt_order = input$trt_order))
+  })
+
+  output$summary_panel <- renderUI({
+    req(rv$df_final)
+    if (!length(get_available_chart_params(rv$df_trt))) return(NULL)
+    tx <- t()
+    div(class = "wr-card",
+      p(class = "section-label", tx$step6),
+      p(class = "chart-hint", tx$summary_hint),
+      if (has_pot_level(rv$df_trt))
+        p(class = "chart-hint", style = "font-weight:600;", tx$summary_pot_note),
+      div(class = "preview-wrap", style = "margin-bottom:1rem;", tableOutput("summary_tbl")),
+      div(class = "dl-wrap", actionButton("dl_summary_btn", tx$btn_dl_summary, icon = icon("download")))
+    )
+  })
+  output$summary_tbl <- renderTable(summary_df(), align = "llrrrr",
+    striped = FALSE, hover = TRUE, bordered = FALSE, spacing = "xs", na = "")
+
+  observeEvent(input$dl_summary_btn, {
+    session$sendCustomMessage("downloadCSV", list(
+      filename = paste0(rv$base_name, "_summary.csv"),
+      content  = df_to_csv_string(summary_df())
+    ))
+  })
+
+  # ── Step 7: Grafico esplorativo ──────────────────────────────────────────
   output$chart_panel <- renderUI({
     req(rv$df_final)
     tx <- t()
@@ -1862,7 +2269,7 @@ server <- function(input, output, session) {
     avail_params <- get_available_chart_params(rv$df_trt)
 
     if (!length(avail_params)) {
-      return(div(class = "wr-card", p(class = "section-label", tx$step6),
+      return(div(class = "wr-card", p(class = "section-label", tx$step7),
                   p(style = "font-size:.92rem; color:#9CA3AF;", tx$chart_no_params)))
     }
 
@@ -1875,24 +2282,83 @@ server <- function(input, output, session) {
                 onclick = "toggleChartParam(this);", p)
     })
 
+    # Tipo di grafico, palette e ordine dei trattamenti restano ai re-render
+    cur_type  <- isolate(input$chart_type)
+    if (is.null(cur_type)) cur_type <- "bar"
+    cur_pal   <- isolate(input$chart_palette)
+    if (is.null(cur_pal)) cur_pal <- DEFAULT_PALETTE
+    choice_card <- function(input_id, value, current, title, sub, extra = NULL) {
+      tags$button(type = "button", class = paste("chart-type-card", if (value == current) "active"),
+                  onclick = paste0("setChartChoice(this, '", input_id, "', '", value, "');"),
+        div(class = "chart-type-title", title),
+        div(class = "chart-type-sub", sub),
+        extra
+      )
+    }
+    type_card <- function(type, title, sub) choice_card("chart_type", type, cur_type, title, sub)
+    pal_card  <- function(name, title, sub) {
+      choice_card("chart_palette", name, cur_pal, title, sub,
+        div(class = "palette-swatches", lapply(get_palette(name, 6), function(col) {
+          span(class = "palette-swatch", style = paste0("background:", col, ";"))
+        })))
+    }
+    trts <- order_treatments(rv$df_trt$treatment, isolate(input$trt_order))
+    order_items <- lapply(trts, function(tr) {
+      div(class = "trt-order-item", `data-trt` = tr,
+        tags$button(type = "button", class = "trt-move trt-move-left", `aria-label` = tx$order_left,
+                    onclick = "moveTrt(this, -1);", "\u25C0"),
+        span(tr),
+        tags$button(type = "button", class = "trt-move trt-move-right", `aria-label` = tx$order_right,
+                    onclick = "moveTrt(this, 1);", "\u25B6")
+      )
+    })
+
     div(class = "wr-card",
-      p(class = "section-label", tx$step6),
+      p(class = "section-label", tx$step7),
       p(class = "chart-hint", tx$chart_hint),
       if (has_pot_level(rv$df_final))
         p(class = "chart-hint", style = "font-weight:600;", tx$chart_pot_note),
       p(style = "font-size:.9rem; color:#5A6B58; margin-bottom:.5rem; font-weight:600;", tx$chart_param_lbl),
       div(class = "chart-param-grid", pills),
-      div(id = "jitter-toggle",
-          class = paste("pivot-toggle", if (isTRUE(isolate(input$show_jitter))) "on"), onclick = "toggleJitter();",
-        div(class = "pivot-switch"),
-        div(
-          div(class = "pivot-label", tx$jitter_label),
-          div(class = "pivot-sub",   tx$jitter_sub)
+      p(style = "font-size:.9rem; color:#5A6B58; margin-bottom:.5rem; font-weight:600;", tx$chart_type_lbl),
+      div(class = "chart-type-grid",
+        type_card("bar",    tx$chart_type_bar,    tx$chart_type_bar_sub),
+        type_card("box",    tx$chart_type_box,    tx$chart_type_box_sub),
+        type_card("points", tx$chart_type_points, tx$chart_type_points_sub)
+      ),
+      p(style = "font-size:.9rem; color:#5A6B58; margin-bottom:.5rem; font-weight:600;", tx$palette_lbl),
+      div(class = "chart-type-grid",
+        pal_card("npg",   "NPG",          tx$palette_npg_sub),
+        pal_card("okabe", "Okabe-Ito",    tx$palette_okabe_sub),
+        pal_card("gray",  tx$palette_gray, tx$palette_gray_sub)
+      ),
+      if (length(trts) > 1) tagList(
+        p(style = "font-size:.9rem; color:#5A6B58; margin-bottom:.5rem; font-weight:600;", tx$order_lbl),
+        div(class = "trt-order-list", order_items),
+        p(class = "chart-hint", tx$order_hint),
+        div(id = "pct-toggle",
+            class = paste("pivot-toggle", if (isTRUE(isolate(input$show_pct))) "on"), onclick = "togglePct();",
+          div(class = "pivot-switch"),
+          div(
+            div(class = "pivot-label", tx$pct_label),
+            div(class = "pivot-sub",   tx$pct_sub)
+          )
+        )
+      ),
+      # Il grafico a punti mostra già ogni replica
+      conditionalPanel("input.chart_type !== 'points'",
+        div(id = "jitter-toggle",
+            class = paste("pivot-toggle", if (isTRUE(isolate(input$show_jitter))) "on"), onclick = "toggleJitter();",
+          div(class = "pivot-switch"),
+          div(
+            div(class = "pivot-label", tx$jitter_label),
+            div(class = "pivot-sub",   tx$jitter_sub)
+          )
         )
       ),
       div(style = "display:flex; gap:.8rem; align-items:center; flex-wrap:wrap;",
         actionButton("chart_btn", tx$btn_chart, icon = icon("chart-column")),
-        uiOutput("dl_png_ui"),
+        uiOutput("dl_chart_ui"),
         uiOutput("clear_chart_ui")
       ),
       uiOutput("chart_render_wrap")
@@ -1911,22 +2377,23 @@ server <- function(input, output, session) {
     # Il grafico usa sempre i dati wide del passaggio 4: riconvertire il formato
     # long con reshape() perderebbe i campioni con pot/plant/replicate vuoti.
     plot_df <- rv$df_trt
+    spec <- list(
+      df          = plot_df,
+      params      = sel_params,
+      type        = if (is.null(input$chart_type)) "bar" else input$chart_type,
+      show_jitter = isTRUE(input$show_jitter),
+      trt_order   = order_treatments(plot_df$treatment, input$trt_order),
+      pct         = isTRUE(input$show_pct),
+      palette     = if (is.null(input$chart_palette)) DEFAULT_PALETTE else input$chart_palette,
+      labels      = chart_labels(t())
+    )
 
     tmpfile <- tempfile(fileext = ".png")
-    n_p     <- length(sel_params)
-    n_col   <- if (n_p > 1) 2 else 1
-    n_row   <- ceiling(n_p / n_col)
     tryCatch({
-      # 300 dpi: con width/height in pollici, evita la sgranatura visibile
-      # soprattutto quando si seleziona un solo parametro.
-      png(tmpfile, width = 5.2 * n_col, height = 4.6 * n_row, units = "in", res = 300)
-      tryCatch(
-        draw_bar_chart(plot_df, sel_params, ylab = t()$chart_ylab,
-                       show_jitter = isTRUE(input$show_jitter)),
-        finally = dev.off()
-      )
+      render_chart_file(spec, tmpfile, "png", t()$err_export)
       raw_bytes <- readBin(tmpfile, "raw", file.info(tmpfile)$size)
       rv$chart_png_b64 <- base64_encode_raw(raw_bytes)
+      rv$chart_spec    <- spec
     }, error = function(e) rv$error <- conditionMessage(e),
        finally = unlink(tmpfile))
   })
@@ -1938,18 +2405,43 @@ server <- function(input, output, session) {
     )
   })
 
-  output$dl_png_ui <- renderUI({
+  output$dl_chart_ui <- renderUI({
     req(rv$chart_png_b64)
-    div(class = "dl-wrap", actionButton("dl_png_btn", t()$btn_dl_png, icon = icon("image")))
+    tx <- t()
+    div(class = "dl-wrap", style = "display:flex; gap:.8rem; flex-wrap:wrap;",
+      actionButton("dl_png_btn", tx$btn_dl_png, icon = icon("image")),
+      actionButton("dl_pdf_btn", tx$btn_dl_pdf, icon = icon("file-pdf")),
+      actionButton("dl_svg_btn", tx$btn_dl_svg, icon = icon("bezier-curve"))
+    )
   })
+
+  send_chart <- function(ext, mime, b64) {
+    session$sendCustomMessage("downloadFile", list(
+      filename = paste0(rv$base_name, "_chart.", ext),
+      mime     = mime,
+      data     = b64
+    ))
+  }
+
+  # PDF e SVG riusano la specifica del grafico mostrato, anche se nel frattempo
+  # sono cambiate le opzioni: il file scaricato è sempre la figura a schermo.
+  export_chart <- function(ext, mime) {
+    req(rv$chart_png_b64, rv$chart_spec)
+    rv$error <- NULL
+    f <- tempfile(fileext = paste0(".", ext))
+    tryCatch({
+      render_chart_file(rv$chart_spec, f, ext, t()$err_export)
+      send_chart(ext, mime, base64_encode_raw(readBin(f, "raw", file.info(f)$size)))
+    }, error = function(e) rv$error <- conditionMessage(e),
+       finally = unlink(f))
+  }
 
   observeEvent(input$dl_png_btn, {
     req(rv$chart_png_b64)
-    session$sendCustomMessage("downloadPNG", list(
-      filename = paste0(rv$base_name, "_chart.png"),
-      data     = rv$chart_png_b64
-    ))
+    send_chart("png", "image/png", rv$chart_png_b64)
   })
+  observeEvent(input$dl_pdf_btn, export_chart("pdf", "application/pdf"))
+  observeEvent(input$dl_svg_btn, export_chart("svg", "image/svg+xml"))
 
   output$clear_chart_ui <- renderUI({
     req(rv$chart_png_b64)
@@ -1959,7 +2451,7 @@ server <- function(input, output, session) {
   })
   observeEvent(input$clear_chart, { rv$chart_png_b64 <- NULL })
 
-  # ── Errori dei passaggi 4-6 (quelli precedenti sono in preview_panel) ───────
+  # ── Errori dei passaggi 4-7 (quelli precedenti sono in preview_panel) ───────
   output$error_panel <- renderUI({
     req(rv$error, rv$df_clean)
     div(class = "wr-card",

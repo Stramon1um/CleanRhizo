@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.2 (2026-11-04)
+
+### Example data
+- "Try with example data" link in step 1: loads a synthetic dataset (4 treatments, 24 samples) with the right sample name scheme, so the app can be tried without a WinRhizo file. It is labelled as synthetic.
+
+### Summary table
+- New step 6: n, mean, SD and SE per treatment and parameter, computed on the same experimental unit as the chart (pots, when present), downloadable as `<name>_summary.csv`. SD and SE are empty when n = 1. The chart becomes step 7.
+
+### Exploratory chart
+- Chart type: bars, boxplot or points. Boxplot and points use an axis fitted to the data range; bars still start at 0.
+- Treatment order can be changed, and it also applies to the summary table. Names that look like a control (`CTRL`, `Control`, `Testimone`, ...) now come first by default. Previously the order was always alphabetical.
+- "% of control" view: values are divided by the mean of the first treatment in the list. Panels where that mean is missing or not positive show a message.
+- Color palette: NPG (default), Okabe-Ito (colorblind-friendly) or grayscale. A treatment keeps its color when the order changes.
+- Download as PDF and SVG as well as PNG, always matching the chart on screen.
+
 ## v1.1.1 (2026-11-04)
 
 ### Reading the WinRhizo file

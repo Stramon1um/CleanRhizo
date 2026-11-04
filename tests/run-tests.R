@@ -42,7 +42,7 @@ upload  <- function(f) list(datapath = f, name = "prova.txt")
 # ── Lettura del file ─────────────────────────────────────────────────────────
 example <- file.path(root, "tests", "data", "example_winrhizo.txt")
 d <- parse_winrhizo(example)
-test("esempio: 12 campioni, sub-header scartati", nrow(d) == 12 && !any(d$SampleId %in% c("COLOR", "LINK", "DEV", "AXIS")))
+test("esempio: 24 campioni, sub-header scartati", nrow(d) == 24 && !any(d$SampleId %in% c("COLOR", "LINK", "DEV", "AXIS")))
 test("la prima colonna diventa SampleId", colnames(d)[1] == "SampleId" && attr(d, "orig_id_col") == "RHIZO 2021a")
 test("qualsiasi versione di WinRhizo", {
   f <- tempfile(); writeLines(c(sub("2021a", "2019a", HDR), "A_1\t2026\t1.5\t2"), f)
@@ -114,7 +114,7 @@ test("base64 corretto, con padding", {
 test("jitter riproducibile", {
   draw <- function() {
     f <- tempfile(fileext = ".png"); png(f, 300, 300)
-    draw_bar_chart(wide, "L", show_jitter = TRUE); dev.off()
+    draw_chart(wide, "L", show_jitter = TRUE); dev.off()
     unname(tools::md5sum(f))
   }
   identical(draw(), draw())
@@ -138,8 +138,8 @@ test("nessun font scaricato da Google", {
 
 # ── Flusso completo nel server ───────────────────────────────────────────────
 captured <- NULL
-real_draw <- draw_bar_chart
-draw_bar_chart <- function(df, params, ...) { captured <<- df; real_draw(df, params, ...) }
+real_draw <- draw_chart
+draw_chart <- function(df, params, ...) { captured <<- df; real_draw(df, params, ...) }
 
 test("esempio: dal caricamento al grafico, long", {
   res <- FALSE
@@ -150,7 +150,7 @@ test("esempio: dal caricamento al grafico, long", {
     session$setInputs(pivot_long = TRUE, pivot_btn = 1)
     session$setInputs(chart_btn = 1)
     a <- compute_mean_se(collapse_to_unit(captured, "Length(cm)"), "Length(cm)")
-    res <<- nrow(rv$df_final) == 12 * 7 && !is.null(rv$chart_png_b64) && all(a$n == 3)
+    res <<- nrow(rv$df_final) == 24 * 7 && !is.null(rv$chart_png_b64) && all(a$n == 3)
   })
   res
 })
@@ -231,8 +231,7 @@ test("contatore colonne tradotto", {
 })
 test("errore nel grafico: messaggio visibile, sessione e device integri", {
   res <- FALSE
-  draw_bar_chart <<- function(...) stop("boom")
-  on.exit(draw_bar_chart <<- real_draw)
+  draw_chart <<- function(...) stop("boom")
   testServer(server, {
     session$setInputs(file_in = upload(write_ids(c("A_1", "B_1"))))
     session$setInputs(clean_btn = 1)
@@ -241,6 +240,194 @@ test("errore nel grafico: messaggio visibile, sessione e device integri", {
     session$setInputs(chart_btn = 1)
     res <<- identical(rv$error, "boom") && dev.cur() == 1 && grepl("boom", html(output$error_panel), fixed = TRUE)
   })
+  res
+})
+draw_chart <- real_draw
+
+# ── Dati di esempio ──────────────────────────────────────────────────────────
+test("dati di esempio incorporati: uguali al file di test", identical(EXAMPLE_WINRHIZO, readLines(example, encoding = "UTF-8")))
+test("dati di esempio: 4 trattamenti con 3 vasi e 2 piante, morfologie distinte e aree coerenti", {
+  x <- parse_winrhizo(example)
+  trt <- extract_treatment(x$SampleId, 2)
+  v <- function(col) as.numeric(x[[col]])
+  m <- tapply(v("AvgDiam(mm)"), trt, mean); l <- tapply(v("Length(cm)"), trt, mean)
+  all(table(trt) == 6) && length(unique(trt)) == 4 &&
+    m[["100_PPM_NH4"]] > m[["CTRL"]] && m[["100_PPM_NO3"]] < m[["CTRL"]] &&
+    l[["100_PPM_NH4"]] < l[["CTRL"]] && l[["100_PPM_NO3"]] > l[["100_PPM_UREA"]] &&
+    all(abs(v("SurfArea(cm2)") / v("ProjArea(cm2)") - pi) < 0.01)
+})
+test("dati di esempio: caricati con lo schema giusto e segnalati come sintetici", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    chip <- html(output$file_info_chip)
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    res <<- nrow(rv$df_raw) == 24 && rv$base_name == "example_winrhizo" &&
+      grepl(TR$en$example_note, chip, fixed = TRUE) &&
+      setequal(unique(rv$df_trt$treatment), c("CTRL", "100_PPM_UREA", "100_PPM_NH4", "100_PPM_NO3")) && "pot" %in% colnames(rv$df_trt)
+  })
+  res
+})
+test("dopo i dati di esempio l'utente puo' cambiare schema; un suo file non e' 'esempio'", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(sampleid_scheme = 1, file_in = upload(write_ids(c("A_1", "B_1"))))
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    res <<- !rv$is_example && "replicate" %in% colnames(rv$df_trt) && !grepl(TR$en$example_note, html(output$file_info_chip), fixed = TRUE)
+  })
+  res
+})
+
+# ── Ordine dei trattamenti ───────────────────────────────────────────────────
+test("ordine predefinito: controllo per primo, poi alfabetico", {
+  identical(order_treatments(c("B", "A", "ctrl", "A")), c("ctrl", "A", "B")) &&
+    identical(order_treatments(c("100_PPM", "Control_1", "Z")), c("Control_1", "100_PPM", "Z")) &&
+    identical(order_treatments(c("B", "T\u00e9moin")), c("T\u00e9moin", "B"))
+})
+test("ordine predefinito: nessun falso controllo dentro una parola", identical(order_treatments(c("Z", "Duck", "Uncontrolled")), c("Duck", "Uncontrolled", "Z")))
+test("ordine scelto: ha la precedenza, nomi spariti scartati, nuovi in coda", {
+  identical(order_treatments(c("A", "B", "C"), c("C", "A")), c("C", "A", "B")) &&
+    identical(order_treatments(c("A", "B"), c("OLD", "B")), c("B", "A"))
+})
+
+# ── Tabella riassuntiva ──────────────────────────────────────────────────────
+test("tabella: a livello di vaso, come il grafico", {
+  x <- summary_table(wide, "L")
+  x$n == 2 && x$mean == 4 && x$se == 2 && x$sd == sd(c(2, 6))
+})
+test("tabella: n = 1 ha SD e SE vuoti, non zero", {
+  x <- format_summary(summary_table(data.frame(treatment = c("A", "A", "B"), L = c("1", "3", "5"), stringsAsFactors = FALSE), "L"))
+  b <- x[x$treatment == "B", ]
+  b$n == 1 && b$mean == "5" && is.na(b$sd) && is.na(b$se) && grepl("L;B;1;5;;$", df_to_csv_string(x))
+})
+test("tabella: trattamento senza valori per un parametro resta visibile con n = 0", {
+  x <- summary_table(data.frame(treatment = c("A", "B"), L = c("1", "x"), stringsAsFactors = FALSE), "L")
+  identical(x$n, c(1L, 0L)) && is.na(x$mean[2])
+})
+test("tabella: segue l'ordine dei trattamenti e dei parametri", {
+  d <- data.frame(treatment = c("A", "B"), L = c("1", "2"), M = c("3", "4"), stringsAsFactors = FALSE)
+  x <- summary_table(d, c("M", "L"), trt_order = c("B", "A"))
+  identical(x$parameter, c("M", "M", "L", "L")) && identical(x$treatment, c("B", "A", "B", "A"))
+})
+test("tabella: numeri leggibili, niente notazione scientifica", {
+  x <- format_summary(data.frame(parameter = "p", treatment = "A", n = 2L, mean = 1e5, sd = 0.000012345678, se = 12345.678, stringsAsFactors = FALSE))
+  x$mean == "100000" && x$sd == "0.000012346" && x$se == "12346"
+})
+test("tabella: nel flusso completo, scaricabile e indipendente dal formato long", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    session$setInputs(pivot_long = TRUE, pivot_btn = 1)
+    x <- summary_df()
+    l <- x[x$parameter == "Length(cm)", ]
+    res <<- nrow(x) == 7 * 4 && l$treatment[1] == "CTRL" && all(l$n == 3) && l$mean[1] == "108.75" &&
+      grepl(TR$en$summary_pot_note, html(output$summary_panel), fixed = TRUE)
+  })
+  res
+})
+
+# ── Tipi di grafico, % del controllo, formati ────────────────────────────────
+test("% del controllo: la media del riferimento vale 100", {
+  u <- data.frame(treatment = c("C", "C", "T"), L = c(2, 4, 6))
+  p <- to_pct_of_control(u, "L", "C")
+  isTRUE(all.equal(mean(p$L[p$treatment == "C"]), 100)) && isTRUE(all.equal(p$L[3], 200))
+})
+test("% del controllo: riferimento a zero o senza dati non produce numeri", {
+  u <- data.frame(treatment = c("C", "T"), L = c(0, 6))
+  is.null(to_pct_of_control(u, "L", "C")) && is.null(to_pct_of_control(u, "L", "ASSENTE"))
+})
+chart_spec <- function(...) {
+  d <- data.frame(treatment = c("C", "C", "T", "T", "S"), L = c("1", "3", "5", "7", "9"), `A(cm)` = c("2", "2", "2", "2", "2"),
+                  stringsAsFactors = FALSE, check.names = FALSE)
+  modifyList(list(df = d, params = c("L", "A(cm)")), list(...))
+}
+is_file_type <- function(f, magic) identical(readBin(f, "raw", length(magic)), magic)
+for (ty in c("bar", "box", "points")) for (pc in c(FALSE, TRUE)) for (ji in c(FALSE, TRUE)) local({
+  ty <- ty; pc <- pc; ji <- ji
+  test(sprintf("grafico %s, pct=%s, jitter=%s: PNG e PDF, anche con valori identici e n = 1", ty, pc, ji), {
+    png_f <- tempfile(); pdf_f <- tempfile()
+    render_chart_file(chart_spec(type = ty, pct = pc, show_jitter = ji), png_f, "png")
+    render_chart_file(chart_spec(type = ty, pct = pc, show_jitter = ji), pdf_f, "pdf")
+    is_file_type(png_f, as.raw(c(0x89, 0x50, 0x4E, 0x47))) && is_file_type(pdf_f, charToRaw("%PDF")) && dev.cur() == 1
+  })
+})
+test("palette: 3 disponibili, npg invariata, colori ripetuti oltre il limite", {
+  npg <- adjustcolor(PALETTES$npg, alpha.f = 0.8)
+  identical(get_palette("npg", 3), npg[1:3]) && identical(get_palette("npg", 12)[11], npg[1]) &&
+    length(get_palette("okabe", 9)) == 9 && identical(get_palette("okabe", 9)[9], get_palette("okabe", 1)) &&
+    identical(names(PALETTES), c("npg", "okabe"))
+})
+test("palette grigi: sempre diversi, anche con molti trattamenti", {
+  all(vapply(c(1, 2, 12), function(n) length(unique(get_palette("gray", n))) == n, TRUE))
+})
+test("palette sconosciuta: usa quella predefinita", identical(get_palette("boh", 2), get_palette(DEFAULT_PALETTE, 2)))
+for (pl in c("npg", "okabe", "gray")) local({
+  pl <- pl
+  test(sprintf("palette %s: la figura cambia con la palette, stesso trattamento stesso colore", pl), {
+    cols <- function(ord) {
+      f <- tempfile(); png(f, 300, 300)
+      on.exit(dev.off())
+      draw_chart(chart_spec()$df, "L", palette = pl, trt_order = ord)
+    }
+    a <- cols(c("C", "S", "T")); b <- cols(c("T", "S", "C"))
+    identical(a, b) && identical(unname(a), get_palette(pl, 3))
+  })
+})
+test("grafico: riferimento a zero, pannello con messaggio e nessun errore", {
+  f <- tempfile()
+  d <- data.frame(treatment = c("C", "T"), L = c("0", "2"), stringsAsFactors = FALSE)
+  render_chart_file(list(df = d, params = "L", pct = TRUE), f, "png"); file.size(f) > 0
+})
+test("PDF: accenti ed euro nei nomi dei trattamenti", {
+  f <- tempfile(fileext = ".pdf")
+  d <- data.frame(treatment = c("Pr\u00e8", "T\u20ac"), L = c("1", "2"), stringsAsFactors = FALSE)
+  w <- character()
+  withCallingHandlers(render_chart_file(list(df = d, params = "L"), f, "pdf"),
+                      warning = function(c) { w <<- c(w, conditionMessage(c)); invokeRestart("muffleWarning") })
+  !length(w) && is_file_type(f, charToRaw("%PDF"))
+})
+test("SVG: file valido oppure errore chiaro se cairo manca, senza device aperti", {
+  f <- tempfile(fileext = ".svg")
+  r <- tryCatch({ render_chart_file(chart_spec(), f, "svg", "non disponibile"); "ok" }, error = conditionMessage)
+  dev.cur() == 1 && (r == "non disponibile" || (r == "ok" && any(grepl("<svg", readLines(f, 5)))))
+})
+test("palette: scheda attiva predefinita e scelta conservata ai re-render", {
+  res <- FALSE
+  active <- function(p, value) grepl(paste0('class="chart-type-card active" onclick="setChartChoice(this, &#39;chart_palette&#39;, &#39;', value), p, fixed = TRUE)
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    session$setInputs(pivot_btn = 1)
+    ok1 <- active(html(output$chart_panel), "npg")
+    session$setInputs(chart_palette = "gray")
+    session$setInputs(ui_lang = "it")
+    res <<- ok1 && active(html(output$chart_panel), "gray") && !active(html(output$chart_panel), "npg")
+  })
+  res
+})
+test("le scelte del grafico arrivano al disegno; i download riusano il grafico mostrato", {
+  res <- FALSE
+  args <- NULL
+  draw_chart <<- function(df, params, ...) { args <<- list(...); real_draw(df, params, ...) }
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    session$setInputs(pivot_btn = 1)
+    session$setInputs(chart_type = "box", chart_palette = "okabe", trt_order = c("100_PPM_UREA", "100_PPM_NO3", "100_PPM_NH4", "CTRL"), show_pct = TRUE, chart_params = "Tips")
+    session$setInputs(chart_btn = 1)
+    ok1 <- args$type == "box" && args$palette == "okabe" && isTRUE(args$pct) && identical(args$trt_order, c("100_PPM_UREA", "100_PPM_NO3", "100_PPM_NH4", "CTRL"))
+    session$setInputs(chart_type = "points", chart_palette = "gray", show_pct = FALSE)
+    session$setInputs(dl_pdf_btn = 1)
+    res <<- ok1 && args$type == "box" && args$palette == "okabe" && isTRUE(args$pct) && is.null(rv$error) && !is.null(rv$chart_png_b64)
+  })
+  draw_chart <<- real_draw
   res
 })
 
