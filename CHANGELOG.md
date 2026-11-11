@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.3 (2026-11-11)
+
+### Quality control
+- New step 5: flags duplicate scans (same `SampleId`), missing values, zeros in length, areas, diameter and volume, possible outliers per treatment and unbalanced replicates. Flags never exclude samples by themselves.
+- Samples can be excluded one by one, or older duplicate scans in one click (the most recent scan is kept, by date and time when readable). Excluded samples are left out of the final file, the summary table and the chart, and `<name>_qc.csv` lists flags and exclusions.
+- Possible outliers: more than 5 MAD from the median on a log scale, for length, surface area, diameter and volume, in treatments with at least 5 samples.
+- The following steps are renumbered 6 to 8.
+
+### Loading files
+- Several WinRhizo files can be loaded at once and are merged by column name. Columns missing in a file are left empty and listed in a warning, and `source_file` records the file of each sample. Output names use the first file name plus `_merged`.
+
+### Derived traits
+- `TipsPerLength(1/cm)` and `ForksPerLength(1/cm)` (Tips or Forks divided by Length) can be selected in step 2. They are not selected by default and are empty when length is zero or missing.
+
+### Export and preferences
+- CSV separator: `;` (default) or `,`, for every downloaded CSV.
+- Language, palette, sample naming scheme and CSV separator are remembered in the browser between visits. The content of the file is never stored.
+
 ## v1.2 (2026-11-04)
 
 ### Example data

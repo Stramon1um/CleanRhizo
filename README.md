@@ -16,15 +16,18 @@ The file you load stays on your computer: it is processed locally by R compiled 
 
 Like any web page, it is delivered by a hosting service (GitHub Pages), which receives technical data such as your IP address. Google Analytics is loaded only with your consent, to collect usage statistics that never include your file.
 
+Your preferences (language, color palette, sample naming scheme and CSV separator) are remembered in your browser's local storage. The content of your file is never stored.
+
 ## Workflow
 
-1. **Load** the `.txt` file exported by WinRhizo, or try the app with the built-in synthetic example data.
-2. **Select columns** to keep. The main morphological traits are preselected: `Length(cm)`, `SurfArea(cm2)`, `AvgDiam(mm)`, `RootVolume(cm3)`, `Tips`, `Forks`, `Crossings`.
-3. **Clean**: sub-header rows are removed and columns are renamed (`SampleId`, `datetime`).
+1. **Load** one or more `.txt` files exported by WinRhizo, or try the app with the built-in synthetic example data. Several files are merged by column name.
+2. **Select columns** to keep. The main morphological traits are preselected: `Length(cm)`, `SurfArea(cm2)`, `AvgDiam(mm)`, `RootVolume(cm3)`, `Tips`, `Forks`, `Crossings`. Two derived traits can be added: `TipsPerLength(1/cm)` and `ForksPerLength(1/cm)`.
+3. **Clean**: sub-header rows are removed and columns are renamed (`SampleId`, `datetime`). Choose `;` or `,` as CSV separator.
 4. **Assign treatments and replicates** decoded from the sample name (see below). Each detected treatment can be renamed manually.
-5. **Export** a tidy CSV in wide or long format (`parameter`, `value`).
-6. **Summarize**: a table with n, mean, SD and SE per treatment and parameter, downloadable as CSV.
-7. **Explore** with bars (mean ± SE), boxplots or points, in the treatment order you choose and optionally as % of control, with three color palettes (NPG, colorblind-friendly Okabe-Ito, grayscale). Charts are downloadable as PNG (300 dpi), PDF or SVG.
+5. **Check quality**: duplicate scans, missing or zero values, possible outliers and unbalanced replicates are flagged, and samples can be excluded (see below).
+6. **Export** a tidy CSV in wide or long format (`parameter`, `value`).
+7. **Summarize**: a table with n, mean, SD and SE per treatment and parameter, downloadable as CSV.
+8. **Explore** with bars (mean ± SE), boxplots or points, in the treatment order you choose and optionally as % of control, with three color palettes (NPG, colorblind-friendly Okabe-Ito, grayscale). Charts are downloadable as PNG (300 dpi), PDF or SVG.
 
 ## Naming your samples in WinRhizo
 
@@ -46,11 +49,23 @@ With **% of control**, each replicate is divided by the mean of the first treatm
 
 The chart and the table are meant for quick quality control and are not a substitute for proper statistical analysis.
 
+### Quality control
+
+Step 5 flags samples but never excludes them by itself:
+
+- **Duplicate scans**: samples with the same `SampleId`. One click excludes the older scans and keeps the most recent one, based on `datetime` when it can be read, otherwise on the position in the file.
+- **Missing values** in any numeric column, and **zeros** in length, areas, diameter and volume.
+- **Possible outliers** per treatment: more than 5 MAD from the median on a log scale, for length, surface area, diameter and volume, in treatments with at least 5 samples. With so few samples a stricter rule than the usual 3.5 MAD avoids flagging about one group in six by chance.
+- **Unbalanced replicates**: treatments with different numbers of experimental units (pots, when present), or with a single one.
+
+Excluded samples are left out of the final file, the summary table and the chart. `<name>_qc.csv` lists every flag and exclusion.
+
 ## Input file
 
 - Tab-delimited `.txt` exported by WinRhizo; the first column (`RHIZO <version>`, e.g. `RHIZO 2021a`) holds the sample identifier.
 - Any WinRhizo version and any number of sub-header rows are accepted; data rows are detected from their content.
 - Decimal point or decimal comma are both accepted (commas are converted to points).
+- Several files can be loaded together. They are merged by column name; columns missing in a file are left empty, and `source_file` records the file each sample comes from.
 
 ## Output
 
@@ -59,10 +74,11 @@ The chart and the table are meant for quick quality control and are not a substi
 | `<name>_clean.csv` | selected columns, cleaned |
 | `<name>_treatments.csv` | plus `treatment` and `replicate` (or `pot` and `plant`) columns |
 | `<name>_final.csv` | final dataset, wide or long format |
+| `<name>_qc.csv` | quality control flags and excluded samples |
 | `<name>_summary.csv` | n, mean, SD and SE per treatment and parameter |
 | `<name>_chart.png` / `.pdf` / `.svg` | exploratory chart (PNG at 300 dpi) |
 
-CSV files use `;` as separator and `.` as decimal mark. In the summary table, numbers have 5 significant digits, and SD and SE are empty when *n* = 1.
+With several input files, `<name>` is the first file name followed by `_merged`. CSV files use `;` as separator by default (`,` can be chosen in step 3) and `.` as decimal mark. In the summary table, numbers have 5 significant digits, and SD and SE are empty when *n* = 1.
 
 ## How to cite
 

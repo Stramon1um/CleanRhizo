@@ -431,5 +431,192 @@ test("le scelte del grafico arrivano al disegno; i download riusano il grafico m
   res
 })
 
+# ── Più file ─────────────────────────────────────────────────────────────────
+f_a <- write_ids(c("A_1", "A_2"))
+f_b <- tempfile(fileext = ".txt")
+writeLines(c("RHIZO 2019a\tAnalysis Date Time\tLength(cm)", "B_1\t2026-01-02\t2.5"), f_b)
+test("più file: righe unite, colonne mancanti vuote, file di origine", {
+  x <- read_winrhizo_files(c(f_a, f_b), c("a.txt", "b.txt"))
+  nrow(x) == 3 && identical(x$source_file, c("a.txt", "a.txt", "b.txt")) && x$Tips[3] == "" &&
+    identical(attr(x, "missing_cols"), "Tips") && attr(x, "n_files") == 2 &&
+    attr(x, "orig_id_col") == "RHIZO 2021a, RHIZO 2019a"
+})
+test("un solo file: nessuna colonna source_file, nessun avviso", {
+  x <- read_winrhizo_files(f_a, "a.txt")
+  !"source_file" %in% colnames(x) && !length(attr(x, "missing_cols")) && attr(x, "n_files") == 1
+})
+test("più file: l'errore dice quale file non si legge", {
+  bad <- tempfile(); writeLines(c(HDR, "COLOR\t\t\t"), bad)
+  grepl("^rotto\\.txt: ", tryCatch(read_winrhizo_files(c(f_a, bad), c("a.txt", "rotto.txt")), error = conditionMessage))
+})
+test("più file nel server: nome unito, conteggio file e avviso sulle colonne", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(file_in = data.frame(name = c("a.txt", "b.txt"), datapath = c(f_a, f_b), stringsAsFactors = FALSE))
+    chip <- html(output$file_info_chip)
+    session$setInputs(clean_btn = 1)
+    res <<- nrow(rv$df_raw) == 3 && rv$base_name == "a_merged" && "source_file" %in% colnames(rv$df_clean) &&
+      grepl(TR$en$files_merged(2), chip, fixed = TRUE) && grepl(TR$en$files_cols_warning, chip, fixed = TRUE) &&
+      grepl("3 samples · 4 columns", chip, fixed = TRUE)
+  })
+  res
+})
+test("source_file resta un identificativo, non un parametro", {
+  d <- data.frame(SampleId = "A_1", treatment = "A", source_file = "12", L = "2", stringsAsFactors = FALSE)
+  identical(get_available_chart_params(d), "L") && identical(unique(pivot_long(d)$parameter), "L")
+})
+
+# ── Tratti derivati ──────────────────────────────────────────────────────────
+test("tratti derivati: apici e biforcazioni per cm, vuoti se la lunghezza è zero o mancante", {
+  d <- add_derived_traits(data.frame(`Length(cm)` = c("10", "0", "x"), Tips = c("25", "3", "4"),
+                                     Forks = c("40", "1", "2"), check.names = FALSE, stringsAsFactors = FALSE))
+  identical(d$`TipsPerLength(1/cm)`, c("2.5000", "", "")) && identical(d$`ForksPerLength(1/cm)`, c("4.0000", "", ""))
+})
+test("tratti derivati: solo se ci sono le colonne di partenza",
+     !any(names(DERIVED_TRAITS) %in% colnames(add_derived_traits(data.frame(`Length(cm)` = "1", check.names = FALSE)))))
+test("tratti derivati: tratteggiati, non selezionati di default, poi nella tabella", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    pills <- html(output$col_selector_panel)
+    session$setInputs(clean_btn = 1)
+    ok0 <- !"TipsPerLength(1/cm)" %in% colnames(rv$df_clean)
+    session$setInputs(selected_cols = c("SampleId", "Length(cm)", "Tips", "TipsPerLength(1/cm)"), active_col_count = 4, clean_btn = 2)
+    session$setInputs(trt_btn = 1)
+    session$setInputs(pivot_btn = 1)
+    x <- summary_df()
+    v <- x$mean[x$parameter == "TipsPerLength(1/cm)" & x$treatment == "CTRL"]
+    res <<- ok0 && grepl('col-toggle excluded col-derived" data-col="TipsPerLength(1/cm)"', pills, fixed = TRUE) &&
+      grepl(TR$en$derived_note, pills, fixed = TRUE) && length(v) == 1 && abs(as.numeric(v) - 2) < 0.01
+  })
+  res
+})
+
+# ── Controllo qualità ────────────────────────────────────────────────────────
+test("data e ora: formati comuni, giorno/mese prima di mese/giorno, NULL se illeggibili", {
+  a <- parse_scan_time(c("2026-03-11 10:01:00", "2026-03-11 09:00:00"))
+  b <- parse_scan_time(c("11/03/2026 10:01", "25/03/2026 10:01"))
+  u <- parse_scan_time(c("03/25/2026 10:01:00", "03/11/2026 10:01:00"))
+  p <- parse_scan_time("3/25/2026 2:05:00 PM")
+  a[1] > a[2] && format(b[1], "%m-%d") == "03-11" && format(u[1], "%m-%d") == "03-25" &&
+    format(p, "%H:%M") == "14:05" && is.null(parse_scan_time(c("ieri", ""))) && is.null(parse_scan_time(""))
+})
+qd <- data.frame(SampleId = c("A_1", "B_1", "A_1", "A_1"),
+                 datetime = c("2026-03-11 10:00:00", "2026-03-11 10:05:00", "2026-03-12 09:00:00", "2026-03-10 08:00:00"),
+                 stringsAsFactors = FALSE)
+test("duplicati: si tiene la scansione più recente per data e ora", {
+  d <- qc_duplicates(qd); identical(d$rows, c(1L, 3L, 4L)) && identical(d$older, c(1L, 4L)) && d$by_time
+})
+test("duplicati: senza data leggibile si tiene l'ultima del file", {
+  q2 <- qd; q2$datetime <- "?"
+  d <- qc_duplicates(q2); identical(d$older, c(1L, 3L)) && !d$by_time
+})
+test("controlli: mancanti, zeri solo nelle misure di dimensione, outlier con almeno 5 campioni", {
+  d <- data.frame(SampleId = paste0("A_", 1:6), treatment = c(rep("A", 5), "B"),
+                  `Length(cm)` = c("10", "11", "10.5", "40", "0", "9"), Crossings = c("0", "1", "", "2", "1", "1"),
+                  check.names = FALSE, stringsAsFactors = FALSE)
+  x <- qc_check(d, c("Length(cm)", "Crossings"))
+  has <- function(r, i, p) any(x$row == r & x$issue == i & x$parameter == p)
+  has(5, "zero", "Length(cm)") && !any(x$issue == "zero" & x$parameter == "Crossings") &&
+    has(3, "missing", "Crossings") && has(4, "outlier", "Length(cm)") && !any(x$row == 6)
+})
+test("controlli: meno di 5 campioni per trattamento, nessun outlier cercato", {
+  d <- data.frame(treatment = "A", `Length(cm)` = c("10", "11", "10.5", "90"), check.names = FALSE, stringsAsFactors = FALSE)
+  !nrow(qc_check(d, "Length(cm)"))
+})
+test("controlli: outlier su scala logaritmica, solo sulle misure principali", {
+  d <- data.frame(treatment = "A", `Length(cm)` = c("100", "110", "95", "105", "102", "4"),
+                  Tips = c("100", "110", "95", "105", "102", "4000"), check.names = FALSE, stringsAsFactors = FALSE)
+  x <- qc_check(d, c("Length(cm)", "Tips"))
+  identical(x$row, 6L) && x$issue == "outlier" && x$parameter == "Length(cm)"
+})
+test("controlli: duplicati solo con la colonna SampleId", !length(qc_duplicates(data.frame(x = c("A", "A")))$rows))
+test("dati di esempio: nessuna segnalazione", {
+  x <- parse_winrhizo(example)
+  x$treatment <- extract_treatment(x$SampleId, 2)
+  !nrow(qc_check(x, intersect(WR_NUMERIC_HINT, colnames(x))))
+})
+test("bilanciamento: vasi per trattamento", {
+  b <- qc_balance(data.frame(treatment = c("A", "A", "A", "B", "B"), pot = c("1", "1", "2", "1", "1")))
+  identical(b$treatment, c("A", "B")) && identical(b$n, c(2L, 1L))
+})
+test("report QC: segnalazioni ed esclusioni manuali", {
+  d <- data.frame(SampleId = c("A_1", "A_2", "A_3"), treatment = "A", stringsAsFactors = FALSE)
+  iss <- data.frame(row = 2L, issue = "zero", parameter = "L", value = "0", stringsAsFactors = FALSE)
+  r <- qc_report(d, iss, c(2L, 3L))
+  identical(r$SampleId, c("A_2", "A_3")) && identical(r$issue, c("zero", "manual")) && all(r$excluded)
+})
+test("controllo qualità: escludere un campione aggiorna tabella e file finale", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    session$setInputs(pivot_btn = 1)
+    ok0 <- !is.null(rv$df_final) && grepl(TR$en$qc_none, html(output$qc_panel), fixed = TRUE)
+    session$setInputs(qc_toggle = list(row = 1, include = FALSE))
+    ok1 <- is.null(rv$df_final) && identical(rv$excluded, 1L)
+    session$setInputs(pivot_btn = 2)
+    x <- summary_df()
+    l <- x[x$parameter == "Length(cm)" & x$treatment == "CTRL", ]
+    ok2 <- nrow(rv$df_final) == 23 && l$n == 3 && l$mean == "109" &&
+      grepl(TR$en$stat_excluded, html(output$final_preview_wrap), fixed = TRUE)
+    session$setInputs(qc_toggle = list(row = 1, include = TRUE))
+    res <<- ok0 && ok1 && ok2 && !length(rv$excluded) && is.null(rv$df_final)
+  })
+  res
+})
+test("controllo qualità: duplicati più vecchi esclusi con un clic, report e tutti esclusi", {
+  res <- FALSE
+  f <- tempfile(fileext = ".txt")
+  writeLines(c(HDR, "A_1\t2026-01-01 10:00:00\t1.5\t2", "A_2\t2026-01-01 10:01:00\t2.5\t3",
+               "A_1\t2026-01-02 10:00:00\t1.6\t2", "B_1\t2026-01-01 10:02:00\t3\t4"), f)
+  testServer(server, {
+    session$setInputs(file_in = upload(f))
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    p <- html(output$qc_panel)
+    session$setInputs(qc_drop_dups = 1)
+    session$setInputs(pivot_btn = 1)
+    r <- qc_report(rv$df_trt, qc()$issues, rv$excluded)
+    ok <- grepl(TR$en$qc_dups_by_time, p, fixed = TRUE) && identical(rv$excluded, 1L) && nrow(rv$df_final) == 3 &&
+      identical(r$excluded, c(TRUE, FALSE))
+    for (i in 2:4) session$setInputs(qc_toggle = list(row = i, include = FALSE))
+    session$setInputs(pivot_btn = 2)
+    res <<- ok && is.null(rv$df_final) && identical(rv$error, TR$en$qc_all_excluded)
+  })
+  res
+})
+test("controllo qualità: repliche sbilanciate segnalate tra i conteggi", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(file_in = upload(write_ids(c("A_1", "A_2", "B_1"))))
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    s <- html(output$qc_stats)
+    res <<- grepl(TR$en$qc_balance_lbl, s, fixed = TRUE) && grepl("A 2 · B 1", s, fixed = TRUE) &&
+      grepl(TR$en$qc_single, s, fixed = TRUE)
+  })
+  res
+})
+
+# ── Separatore CSV ───────────────────────────────────────────────────────────
+test("separatore CSV: punto e virgola predefinito, virgola a scelta, virgolette dove serve", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(file_in = upload(write_ids("A_1")))
+    p <- html(output$step3_panel)
+    ok <- csv_sep() == ";" && grepl('seg-btn active" onclick="setCsvSep(this, &#39;semicolon&#39;);"', p, fixed = TRUE)
+    session$setInputs(csv_sep = "comma")
+    res <<- ok && csv_sep() == ","
+  })
+  res && identical(df_to_csv_string(data.frame(a = c("x,y", "z"), b = c("1;2", "3")), sep = ","), 'a,b\n"x,y",1;2\nz,3')
+})
+test("preferenze: salvate solo nel browser, protette da try/catch", {
+  js <- paste(readLines(qmd, encoding = "UTF-8"), collapse = "\n")
+  grepl("try { return JSON.parse(window.localStorage.getItem(PREF_KEY))", js, fixed = TRUE) &&
+    all(vapply(c("'lang'", "'scheme'", "'palette'", "'csv_sep'"), function(k) grepl(paste0("savePref(", k), js, fixed = TRUE), TRUE))
+})
+
 cat(sprintf("\n%d superati, %d falliti\n", n_pass, length(failed)))
 if (length(failed)) quit(status = 1, save = "no")

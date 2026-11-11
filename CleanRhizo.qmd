@@ -106,7 +106,8 @@ DEFAULT_KEEP <- c(
   "SampleId", "Analysis Date Time",
   "Length(cm)", "SurfArea(cm2)",
   "AvgDiam(mm)", "RootVolume(cm3)",
-  "Tips", "Forks", "Crossings"
+  "Tips", "Forks", "Crossings",
+  "source_file"  # solo con più file: da quale file viene ogni campione
 )
 
 # ── Rinomina fissa ────────────────────────────────────────────────────────────
@@ -155,7 +156,7 @@ TR <- list(
     app_subtitle     = "Pulizia dati di morfologia radicale da",
     app_descr        = "Software per l'analisi dell'architettura radicale da immagini scansionate — Regent Instruments.",
     privacy_title    = "Il tuo file resta nel browser",
-    privacy_body     = "Questa applicazione gira interamente nel tuo browser grazie a WebR: il file che carichi viene elaborato solo sul tuo dispositivo e non viene mai inviato a un server. La connessione serve solo per aprire la pagina; dopo, l'app funziona anche offline. Al primo avvio potrebbe essere necessario qualche secondo per il caricamento dell'ambiente R. Come ogni pagina web, viene fornita da un servizio di hosting, che riceve dati tecnici come l'indirizzo IP. Google Analytics viene caricato solo con il tuo consenso, per raccogliere statistiche di utilizzo che non includono mai il tuo file.",
+    privacy_body     = "Questa applicazione gira interamente nel tuo browser grazie a WebR: il file che carichi viene elaborato solo sul tuo dispositivo e non viene mai inviato a un server. La connessione serve solo per aprire la pagina; dopo, l'app funziona anche offline. Al primo avvio potrebbe essere necessario qualche secondo per il caricamento dell'ambiente R. Come ogni pagina web, viene fornita da un servizio di hosting, che riceve dati tecnici come l'indirizzo IP. Google Analytics viene caricato solo con il tuo consenso, per raccogliere statistiche di utilizzo che non includono mai il tuo file. Le preferenze (lingua, palette, schema dei nomi e separatore CSV) vengono salvate solo in questo browser, mai il contenuto del file.",
     guide_title    = "📋 Come nominare i campioni in WinRhizo",
     guide_intro    = "Per evitare ambiguità in fase di analisi, conviene definire una convenzione di denominazione prima di iniziare la scansione. Questa app riconosce automaticamente due schemi:",
     guide_case1_title = "Caso semplice — una sola replica per campione",
@@ -178,20 +179,27 @@ TR <- list(
     status_final     = "✓ File finale pronto",
     status_error     = "✗ Errore",
     step1            = "1 — Carica il file",
-    file_placeholder = "Seleziona un file .txt esportato da WinRhizo…",
+    file_placeholder = "Seleziona uno o più file .txt esportati da WinRhizo…",
     file_btn         = "Sfoglia",
     example_btn      = "Prova con dati di esempio",
     example_note     = "Dati di esempio sintetici, non misure reali.",
     file_info        = function(nr, nc) paste0(nr, " campioni · ", nc, " colonne rilevate"),
+    files_merged     = function(n) paste0(n, " file uniti"),
+    files_cols_warning = "I file non hanno tutti le stesse colonne. Restano vuote per i campioni dei file in cui mancano:",
     step2            = "2 — Seleziona le colonne da mantenere",
     sel_all          = "Seleziona tutte",
     desel_all        = "Deseleziona tutte",
+    derived_note     = "Le colonne tratteggiate sono calcolate dall'app: TipsPerLength = Tips / Length(cm), ForksPerLength = Forks / Length(cm).",
     col_meta         = "colonne selezionate",
     col_of           = "di",
     err_no_cols      = "Seleziona almeno una colonna prima di generare il file pulito.",
     step3            = "3 — Genera il file pulito",
     btn_clean        = "Pulisci",
     btn_dl_clean     = "Scarica CSV pulito",
+    csv_sep_lbl      = "Separatore dei file CSV:",
+    csv_sep_semicolon = "; punto e virgola",
+    csv_sep_comma    = ", virgola",
+    csv_sep_hint     = "Vale per tutti i CSV scaricati. Excel in italiano usa ';', Excel in inglese ','.",
     summary          = "Riepilogo",
     renamed_lbl      = "Colonne rinominate automaticamente:",
     stat_samples     = "campioni",
@@ -224,19 +232,44 @@ TR <- list(
     btn_trt          = "Aggiungi colonna trattamento e replica",
     trt_preview      = "Anteprima con trattamenti",
     btn_dl_trt       = "Scarica CSV con trattamenti",
-    step5            = "5 — Formato finale e download",
+    step_qc          = "5 — Controllo qualità",
+    qc_hint          = "Controlli automatici: scansioni duplicate, valori mancanti o a zero, possibili outlier per trattamento (oltre 5 MAD dalla mediana su scala logaritmica, per lunghezza, superficie, diametro e volume, con almeno 5 campioni) e repliche sbilanciate. I campioni esclusi non entrano nel file finale, nella tabella e nel grafico.",
+    qc_stat_flagged  = "da controllare",
+    qc_stat_excluded = "esclusi",
+    qc_none          = "Nessuna segnalazione: non risultano problemi evidenti.",
+    qc_balance_lbl   = "Repliche non bilanciate",
+    qc_units_pot     = "vasi per trattamento",
+    qc_units         = "repliche per trattamento",
+    qc_single        = "Con una sola replica SD e SE non sono calcolabili.",
+    qc_drop_dups     = "Escludi le scansioni duplicate più vecchie",
+    qc_dups_by_time  = "Per ogni duplicato resta la scansione più recente, in base a data e ora.",
+    qc_dups_by_order = "Data e ora non leggibili: per ogni duplicato resta l'ultima scansione del file.",
+    qc_show_all_label = "Mostra tutti i campioni",
+    qc_show_all_sub  = "Per escludere anche campioni senza segnalazioni",
+    qc_col_include   = "Includi",
+    qc_col_issues    = "Segnalazioni",
+    qc_issue_duplicate = "Duplicato",
+    qc_issue_missing = "Mancante",
+    qc_issue_zero    = "Zero",
+    qc_issue_outlier = "Possibile outlier",
+    qc_reset         = "Includi di nuovo tutti i campioni",
+    qc_regen_note    = "Dopo ogni modifica, rigenera il file finale al passaggio 6.",
+    btn_dl_qc        = "Scarica report QC (CSV)",
+    qc_all_excluded  = "Tutti i campioni sono esclusi: includine almeno uno al passaggio 5.",
+    step_final       = "6 — Formato finale e download",
     pivot_label      = "Trasponi parametri in formato long",
     pivot_sub        = "Le colonne numeriche verranno unite in una colonna 'parameter' con i valori in 'value'",
     btn_final        = "Genera file finale",
     btn_dl_final     = "Scarica CSV finale",
     stat_rows        = "righe",
     stat_format      = "formato",
+    stat_excluded    = "esclusi (QC)",
     final_preview    = "Anteprima file finale",
-    step6            = "6 — Tabella riassuntiva",
-    summary_hint     = "Media, deviazione standard (SD), errore standard (SE) e n per trattamento, per tutti i parametri numerici. I trattamenti seguono l'ordine scelto al passaggio 7.",
+    step_summary     = "7 — Tabella riassuntiva",
+    summary_hint     = "Media, deviazione standard (SD), errore standard (SE) e n per trattamento, per tutti i parametri numerici. I trattamenti seguono l'ordine scelto al passaggio 8.",
     summary_pot_note = "Schema Vaso/Pianta: le piante dello stesso vaso (repliche tecniche) vengono prima mediate per vaso. Media, SD, SE e n sono calcolati tra vasi (repliche biologiche).",
     btn_dl_summary   = "Scarica tabella CSV",
-    step7            = "7 — Grafico esplorativo",
+    step_chart       = "8 — Grafico esplorativo",
     chart_param_lbl  = "Seleziona i parametri da visualizzare:",
     chart_hint       = "Solo a scopo di controllo qualità rapido — non sostituisce l'analisi statistica.",
     chart_pot_note   = "Schema Vaso/Pianta: le piante dello stesso vaso (repliche tecniche) vengono prima mediate per vaso. Media, SE, box, punti e n sono calcolati tra vasi (repliche biologiche).",
@@ -282,7 +315,7 @@ TR <- list(
     app_subtitle     = "Root morphology data cleaning from",
     app_descr        = "Software for root architecture analysis from scanned images — Regent Instruments.",
     privacy_title    = "Your file stays in your browser",
-    privacy_body     = "This application runs entirely in your browser using WebR: the file you load is processed only on your device and is never sent to a server. An internet connection is needed only to open the page; after that, the app also works offline. On the first load, a few seconds may be needed to initialise the R environment. Like any web page, it is delivered by a hosting service, which receives technical data such as your IP address. Google Analytics is loaded only with your consent, to collect usage statistics that never include your file.",
+    privacy_body     = "This application runs entirely in your browser using WebR: the file you load is processed only on your device and is never sent to a server. An internet connection is needed only to open the page; after that, the app also works offline. On the first load, a few seconds may be needed to initialise the R environment. Like any web page, it is delivered by a hosting service, which receives technical data such as your IP address. Google Analytics is loaded only with your consent, to collect usage statistics that never include your file. Preferences (language, palette, naming scheme and CSV separator) are saved only in this browser, never the content of your file.",
     guide_title    = "📋 How to name samples in WinRhizo",
     guide_intro    = "To avoid ambiguity at analysis time, it helps to define a naming convention before you start scanning. This app automatically recognises two schemes:",
     guide_case1_title = "Simple case — a single replicate per sample",
@@ -305,20 +338,27 @@ TR <- list(
     status_final     = "✓ Final file ready",
     status_error     = "✗ Error",
     step1            = "1 — Load file",
-    file_placeholder = "Select a .txt file exported from WinRhizo…",
+    file_placeholder = "Select one or more .txt files exported from WinRhizo…",
     file_btn         = "Browse",
     example_btn      = "Try with example data",
     example_note     = "Synthetic example data, not real measurements.",
     file_info        = function(nr, nc) paste0(nr, " samples · ", nc, " columns detected"),
+    files_merged     = function(n) paste0(n, " files merged"),
+    files_cols_warning = "The files do not all have the same columns. They are left empty for samples from files that lack them:",
     step2            = "2 — Select columns to keep",
     sel_all          = "Select all",
     desel_all        = "Deselect all",
+    derived_note     = "Dashed columns are computed by the app: TipsPerLength = Tips / Length(cm), ForksPerLength = Forks / Length(cm).",
     col_meta         = "columns selected",
     col_of           = "of",
     err_no_cols      = "Select at least one column before generating the cleaned file.",
     step3            = "3 — Generate cleaned file",
     btn_clean        = "Clean",
     btn_dl_clean     = "Download cleaned CSV",
+    csv_sep_lbl      = "CSV separator:",
+    csv_sep_semicolon = "; semicolon",
+    csv_sep_comma    = ", comma",
+    csv_sep_hint     = "Applies to every CSV you download. Excel in many European languages uses ';', English Excel uses ','.",
     summary          = "Summary",
     renamed_lbl      = "Automatically renamed columns:",
     stat_samples     = "samples",
@@ -351,19 +391,44 @@ TR <- list(
     btn_trt          = "Add treatment & replicate columns",
     trt_preview      = "Preview with treatments",
     btn_dl_trt       = "Download CSV with treatments",
-    step5            = "5 — Final format and download",
+    step_qc          = "5 — Quality control",
+    qc_hint          = "Automatic checks: duplicate scans, missing or zero values, possible outliers per treatment (more than 5 MAD from the median on a log scale, for length, surface area, diameter and volume, with at least 5 samples) and unbalanced replicates. Excluded samples are left out of the final file, the table and the chart.",
+    qc_stat_flagged  = "to check",
+    qc_stat_excluded = "excluded",
+    qc_none          = "No flags: no obvious problems found.",
+    qc_balance_lbl   = "Unbalanced replicates",
+    qc_units_pot     = "pots per treatment",
+    qc_units         = "replicates per treatment",
+    qc_single        = "With a single replicate SD and SE cannot be computed.",
+    qc_drop_dups     = "Exclude older duplicate scans",
+    qc_dups_by_time  = "For each duplicate the most recent scan is kept, based on date and time.",
+    qc_dups_by_order = "Date and time not readable: for each duplicate the last scan in the file is kept.",
+    qc_show_all_label = "Show all samples",
+    qc_show_all_sub  = "To also exclude samples without flags",
+    qc_col_include   = "Include",
+    qc_col_issues    = "Flags",
+    qc_issue_duplicate = "Duplicate",
+    qc_issue_missing = "Missing",
+    qc_issue_zero    = "Zero",
+    qc_issue_outlier = "Possible outlier",
+    qc_reset         = "Include all samples again",
+    qc_regen_note    = "After any change, regenerate the final file in step 6.",
+    btn_dl_qc        = "Download QC report (CSV)",
+    qc_all_excluded  = "All samples are excluded: include at least one in step 5.",
+    step_final       = "6 — Final format and download",
     pivot_label      = "Transpose parameters to long format",
     pivot_sub        = "Numeric columns will be merged into a 'parameter' column with values in 'value'",
     btn_final        = "Generate final file",
     btn_dl_final     = "Download final CSV",
     stat_rows        = "rows",
     stat_format      = "format",
+    stat_excluded    = "excluded (QC)",
     final_preview    = "Final file preview",
-    step6            = "6 — Summary table",
-    summary_hint     = "Mean, standard deviation (SD), standard error (SE) and n per treatment, for all numeric parameters. Treatments follow the order chosen in step 7.",
+    step_summary     = "7 — Summary table",
+    summary_hint     = "Mean, standard deviation (SD), standard error (SE) and n per treatment, for all numeric parameters. Treatments follow the order chosen in step 8.",
     summary_pot_note = "Pot/Plant scheme: plants from the same pot (technical replicates) are first averaged per pot. Mean, SD, SE and n are computed across pots (biological replicates).",
     btn_dl_summary   = "Download table CSV",
-    step7            = "7 — Exploratory chart",
+    step_chart       = "8 — Exploratory chart",
     chart_param_lbl  = "Select parameters to display:",
     chart_hint       = "For quick quality control only — not a substitute for proper statistical analysis.",
     chart_pot_note   = "Pot/Plant scheme: plants from the same pot (technical replicates) are first averaged per pot. Mean, SE, boxes, points and n are computed across pots (biological replicates).",
@@ -409,7 +474,7 @@ TR <- list(
     app_subtitle     = "Limpieza de datos de morfología radicular desde",
     app_descr        = "Software para el análisis de la arquitectura radicular a partir de imágenes escaneadas — Regent Instruments.",
     privacy_title    = "Su archivo permanece en el navegador",
-    privacy_body     = "Esta aplicación se ejecuta completamente en su navegador gracias a WebR: el archivo que cargue se procesa únicamente en su dispositivo y nunca se envía a un servidor. Solo se necesita conexión para abrir la página; después, la aplicación también funciona sin conexión. En el primer inicio puede ser necesario esperar unos segundos para cargar el entorno R. Como cualquier página web, la proporciona un servicio de alojamiento, que recibe datos técnicos como la dirección IP. Google Analytics solo se carga con su consentimiento, para recopilar estadísticas de uso que nunca incluyen su archivo.",
+    privacy_body     = "Esta aplicación se ejecuta completamente en su navegador gracias a WebR: el archivo que cargue se procesa únicamente en su dispositivo y nunca se envía a un servidor. Solo se necesita conexión para abrir la página; después, la aplicación también funciona sin conexión. En el primer inicio puede ser necesario esperar unos segundos para cargar el entorno R. Como cualquier página web, la proporciona un servicio de alojamiento, que recibe datos técnicos como la dirección IP. Google Analytics solo se carga con su consentimiento, para recopilar estadísticas de uso que nunca incluyen su archivo. Las preferencias (idioma, paleta, esquema de nombres y separador CSV) se guardan solo en este navegador, nunca el contenido del archivo.",
     guide_title    = "📋 Cómo nombrar las muestras en WinRhizo",
     guide_intro    = "Para evitar ambigüedades en el momento del análisis, conviene definir una convención de nombres antes de iniciar el escaneo. La app reconoce automáticamente dos esquemas:",
     guide_case1_title = "Caso simple — una sola réplica por muestra",
@@ -432,20 +497,27 @@ TR <- list(
     status_final     = "✓ Archivo final listo",
     status_error     = "✗ Error",
     step1            = "1 — Cargar archivo",
-    file_placeholder = "Selecciona un archivo .txt exportado de WinRhizo…",
+    file_placeholder = "Selecciona uno o más archivos .txt exportados de WinRhizo…",
     file_btn         = "Examinar",
     example_btn      = "Probar con datos de ejemplo",
     example_note     = "Datos de ejemplo sintéticos, no mediciones reales.",
     file_info        = function(nr, nc) paste0(nr, " muestras · ", nc, " columnas detectadas"),
+    files_merged     = function(n) paste0(n, " archivos unidos"),
+    files_cols_warning = "Los archivos no tienen todos las mismas columnas. Quedan vacías para las muestras de los archivos que no las tienen:",
     step2            = "2 — Seleccionar columnas a conservar",
     sel_all          = "Seleccionar todo",
     desel_all        = "Deseleccionar todo",
+    derived_note     = "Las columnas con borde discontinuo las calcula la app: TipsPerLength = Tips / Length(cm), ForksPerLength = Forks / Length(cm).",
     col_meta         = "columnas seleccionadas",
     col_of           = "de",
     err_no_cols      = "Selecciona al menos una columna antes de generar el archivo limpio.",
     step3            = "3 — Generar archivo limpio",
     btn_clean        = "Limpiar",
     btn_dl_clean     = "Descargar CSV limpio",
+    csv_sep_lbl      = "Separador de los archivos CSV:",
+    csv_sep_semicolon = "; punto y coma",
+    csv_sep_comma    = ", coma",
+    csv_sep_hint     = "Se aplica a todos los CSV descargados. Excel en español usa ';', Excel en inglés ','.",
     summary          = "Resumen",
     renamed_lbl      = "Columnas renombradas automáticamente:",
     stat_samples     = "muestras",
@@ -478,19 +550,44 @@ TR <- list(
     btn_trt          = "Añadir columnas de tratamiento y réplica",
     trt_preview      = "Vista previa con tratamientos",
     btn_dl_trt       = "Descargar CSV con tratamientos",
-    step5            = "5 — Formato final y descarga",
+    step_qc          = "5 — Control de calidad",
+    qc_hint          = "Controles automáticos: escaneos duplicados, valores faltantes o cero, posibles valores atípicos por tratamiento (a más de 5 MAD de la mediana en escala logarítmica, para longitud, superficie, diámetro y volumen, con al menos 5 muestras) y réplicas desequilibradas. Las muestras excluidas no entran en el archivo final, la tabla ni el gráfico.",
+    qc_stat_flagged  = "por revisar",
+    qc_stat_excluded = "excluidas",
+    qc_none          = "Sin avisos: no se detectan problemas evidentes.",
+    qc_balance_lbl   = "Réplicas desequilibradas",
+    qc_units_pot     = "macetas por tratamiento",
+    qc_units         = "réplicas por tratamiento",
+    qc_single        = "Con una sola réplica no se pueden calcular SD y SE.",
+    qc_drop_dups     = "Excluir los escaneos duplicados más antiguos",
+    qc_dups_by_time  = "De cada duplicado se conserva el escaneo más reciente, según la fecha y la hora.",
+    qc_dups_by_order = "Fecha y hora no legibles: de cada duplicado se conserva el último escaneo del archivo.",
+    qc_show_all_label = "Mostrar todas las muestras",
+    qc_show_all_sub  = "Para excluir también muestras sin avisos",
+    qc_col_include   = "Incluir",
+    qc_col_issues    = "Avisos",
+    qc_issue_duplicate = "Duplicado",
+    qc_issue_missing = "Faltante",
+    qc_issue_zero    = "Cero",
+    qc_issue_outlier = "Posible valor atípico",
+    qc_reset         = "Volver a incluir todas las muestras",
+    qc_regen_note    = "Después de cada cambio, vuelve a generar el archivo final en el paso 6.",
+    btn_dl_qc        = "Descargar informe QC (CSV)",
+    qc_all_excluded  = "Todas las muestras están excluidas: incluye al menos una en el paso 5.",
+    step_final       = "6 — Formato final y descarga",
     pivot_label      = "Transponer parámetros a formato largo",
     pivot_sub        = "Las columnas numéricas se unirán en una columna 'parameter' con los valores en 'value'",
     btn_final        = "Generar archivo final",
     btn_dl_final     = "Descargar CSV final",
     stat_rows        = "filas",
     stat_format      = "formato",
+    stat_excluded    = "excluidas (QC)",
     final_preview    = "Vista previa del archivo final",
-    step6            = "6 — Tabla resumen",
-    summary_hint     = "Media, desviación estándar (SD), error estándar (SE) y n por tratamiento, para todos los parámetros numéricos. Los tratamientos siguen el orden elegido en el paso 7.",
+    step_summary     = "7 — Tabla resumen",
+    summary_hint     = "Media, desviación estándar (SD), error estándar (SE) y n por tratamiento, para todos los parámetros numéricos. Los tratamientos siguen el orden elegido en el paso 8.",
     summary_pot_note = "Esquema Maceta/Planta: las plantas de la misma maceta (réplicas técnicas) se promedian primero por maceta. Media, SD, SE y n se calculan entre macetas (réplicas biológicas).",
     btn_dl_summary   = "Descargar tabla CSV",
-    step7            = "7 — Gráfico exploratorio",
+    step_chart       = "8 — Gráfico exploratorio",
     chart_param_lbl  = "Seleccionar parámetros a visualizar:",
     chart_hint       = "Solo para control de calidad rápido — no sustituye al análisis estadístico.",
     chart_pot_note   = "Esquema Maceta/Planta: las plantas de la misma maceta (réplicas técnicas) se promedian primero por maceta. Media, SE, cajas, puntos y n se calculan entre macetas (réplicas biológicas).",
@@ -536,7 +633,7 @@ TR <- list(
     app_subtitle     = "Nettoyage des données de morphologie racinaire depuis",
     app_descr        = "Logiciel d'analyse de l'architecture racinaire à partir d'images numérisées — Regent Instruments.",
     privacy_title    = "Votre fichier reste dans le navigateur",
-    privacy_body     = "Cette application s'exécute entièrement dans votre navigateur grâce à WebR : le fichier que vous chargez est traité uniquement sur votre appareil et n'est jamais envoyé à un serveur. Une connexion n'est nécessaire que pour ouvrir la page ; ensuite, l'application fonctionne aussi hors ligne. Au premier démarrage, quelques secondes peuvent être nécessaires pour initialiser l'environnement R. Comme toute page web, elle est fournie par un service d'hébergement, qui reçoit des données techniques telles que l'adresse IP. Google Analytics n'est chargé qu'avec votre consentement, pour collecter des statistiques d'utilisation qui n'incluent jamais votre fichier.",
+    privacy_body     = "Cette application s'exécute entièrement dans votre navigateur grâce à WebR : le fichier que vous chargez est traité uniquement sur votre appareil et n'est jamais envoyé à un serveur. Une connexion n'est nécessaire que pour ouvrir la page ; ensuite, l'application fonctionne aussi hors ligne. Au premier démarrage, quelques secondes peuvent être nécessaires pour initialiser l'environnement R. Comme toute page web, elle est fournie par un service d'hébergement, qui reçoit des données techniques telles que l'adresse IP. Google Analytics n'est chargé qu'avec votre consentement, pour collecter des statistiques d'utilisation qui n'incluent jamais votre fichier. Les préférences (langue, palette, schéma des noms et séparateur CSV) sont enregistrées uniquement dans ce navigateur, jamais le contenu du fichier.",
     guide_title    = "📋 Comment nommer les échantillons dans WinRhizo",
     guide_intro    = "Pour éviter toute ambiguïté lors de l'analyse, il est utile de définir une convention de nommage avant de commencer le balayage. L'application reconnaît automatiquement deux schémas :",
     guide_case1_title = "Cas simple — une seule réplique par échantillon",
@@ -559,20 +656,27 @@ TR <- list(
     status_final     = "✓ Fichier final prêt",
     status_error     = "✗ Erreur",
     step1            = "1 — Charger le fichier",
-    file_placeholder = "Sélectionnez un fichier .txt exporté de WinRhizo…",
+    file_placeholder = "Sélectionnez un ou plusieurs fichiers .txt exportés de WinRhizo…",
     file_btn         = "Parcourir",
     example_btn      = "Essayer avec des données d'exemple",
     example_note     = "Données d'exemple synthétiques, pas de vraies mesures.",
     file_info        = function(nr, nc) paste0(nr, " échantillons · ", nc, " colonnes détectées"),
+    files_merged     = function(n) paste0(n, " fichiers fusionnés"),
+    files_cols_warning = "Les fichiers n'ont pas tous les mêmes colonnes. Elles restent vides pour les échantillons des fichiers qui ne les contiennent pas :",
     step2            = "2 — Sélectionner les colonnes à conserver",
     sel_all          = "Tout sélectionner",
     desel_all        = "Tout désélectionner",
+    derived_note     = "Les colonnes en pointillés sont calculées par l'application : TipsPerLength = Tips / Length(cm), ForksPerLength = Forks / Length(cm).",
     col_meta         = "colonnes sélectionnées",
     col_of           = "sur",
     err_no_cols      = "Sélectionnez au moins une colonne avant de générer le fichier nettoyé.",
     step3            = "3 — Générer le fichier nettoyé",
     btn_clean        = "Nettoyer",
     btn_dl_clean     = "Télécharger le CSV nettoyé",
+    csv_sep_lbl      = "Séparateur des fichiers CSV :",
+    csv_sep_semicolon = "; point-virgule",
+    csv_sep_comma    = ", virgule",
+    csv_sep_hint     = "S'applique à tous les CSV téléchargés. Excel en français utilise ';', Excel en anglais ','.",
     summary          = "Récapitulatif",
     renamed_lbl      = "Colonnes renommées automatiquement :",
     stat_samples     = "échantillons",
@@ -605,19 +709,44 @@ TR <- list(
     btn_trt          = "Ajouter les colonnes traitement et réplique",
     trt_preview      = "Aperçu avec traitements",
     btn_dl_trt       = "Télécharger le CSV avec traitements",
-    step5            = "5 — Format final et téléchargement",
+    step_qc          = "5 — Contrôle qualité",
+    qc_hint          = "Contrôles automatiques : scans en double, valeurs manquantes ou nulles, valeurs aberrantes possibles par traitement (à plus de 5 MAD de la médiane en échelle logarithmique, pour la longueur, la surface, le diamètre et le volume, avec au moins 5 échantillons) et répétitions déséquilibrées. Les échantillons exclus ne figurent ni dans le fichier final, ni dans le tableau, ni dans le graphique.",
+    qc_stat_flagged  = "à vérifier",
+    qc_stat_excluded = "exclus",
+    qc_none          = "Aucun signalement : pas de problème évident.",
+    qc_balance_lbl   = "Répétitions déséquilibrées",
+    qc_units_pot     = "pots par traitement",
+    qc_units         = "répétitions par traitement",
+    qc_single        = "Avec une seule répétition, SD et SE ne peuvent pas être calculés.",
+    qc_drop_dups     = "Exclure les scans en double les plus anciens",
+    qc_dups_by_time  = "Pour chaque doublon, le scan le plus récent est conservé, d'après la date et l'heure.",
+    qc_dups_by_order = "Date et heure illisibles : pour chaque doublon, le dernier scan du fichier est conservé.",
+    qc_show_all_label = "Afficher tous les échantillons",
+    qc_show_all_sub  = "Pour exclure aussi des échantillons sans signalement",
+    qc_col_include   = "Inclure",
+    qc_col_issues    = "Signalements",
+    qc_issue_duplicate = "Doublon",
+    qc_issue_missing = "Manquant",
+    qc_issue_zero    = "Zéro",
+    qc_issue_outlier = "Valeur aberrante possible",
+    qc_reset         = "Réinclure tous les échantillons",
+    qc_regen_note    = "Après chaque modification, régénérez le fichier final à l'étape 6.",
+    btn_dl_qc        = "Télécharger le rapport QC (CSV)",
+    qc_all_excluded  = "Tous les échantillons sont exclus : incluez-en au moins un à l'étape 5.",
+    step_final       = "6 — Format final et téléchargement",
     pivot_label      = "Transposer les paramètres en format long",
     pivot_sub        = "Les colonnes numériques seront fusionnées dans une colonne 'parameter' avec les valeurs dans 'value'",
     btn_final        = "Générer le fichier final",
     btn_dl_final     = "Télécharger le CSV final",
     stat_rows        = "lignes",
     stat_format      = "format",
+    stat_excluded    = "exclus (QC)",
     final_preview    = "Aperçu du fichier final",
-    step6            = "6 — Tableau récapitulatif",
-    summary_hint     = "Moyenne, écart type (SD), erreur standard (SE) et n par traitement, pour tous les paramètres numériques. Les traitements suivent l'ordre choisi à l'étape 7.",
+    step_summary     = "7 — Tableau récapitulatif",
+    summary_hint     = "Moyenne, écart type (SD), erreur standard (SE) et n par traitement, pour tous les paramètres numériques. Les traitements suivent l'ordre choisi à l'étape 8.",
     summary_pot_note = "Schéma Pot/Plante : les plantes d'un même pot (répétitions techniques) sont d'abord moyennées par pot. Moyenne, SD, SE et n sont calculés entre pots (répétitions biologiques).",
     btn_dl_summary   = "Télécharger le tableau CSV",
-    step7            = "7 — Graphique exploratoire",
+    step_chart       = "8 — Graphique exploratoire",
     chart_param_lbl  = "Sélectionner les paramètres à afficher :",
     chart_hint       = "À des fins de contrôle qualité uniquement — ne remplace pas une analyse statistique.",
     chart_pot_note   = "Schéma Pot/Plante : les plantes d'un même pot (répétitions techniques) sont d'abord moyennées par pot. Moyenne, SE, boîtes, points et n sont calculés entre pots (répétitions biologiques).",
@@ -740,6 +869,54 @@ parse_winrhizo <- function(filepath) {
   df
 }
 
+# ── Tratti derivati, calcolati dalle colonne di WinRhizo ─────────────────────
+# Vuoti quando la lunghezza è zero o mancante. Non selezionati di default.
+DERIVED_TRAITS <- list(
+  "TipsPerLength(1/cm)"  = c(num = "Tips",  den = "Length(cm)"),
+  "ForksPerLength(1/cm)" = c(num = "Forks", den = "Length(cm)")
+)
+
+add_derived_traits <- function(df) {
+  for (nm in names(DERIVED_TRAITS)) {
+    d <- DERIVED_TRAITS[[nm]]
+    if (!all(d %in% colnames(df)) || nm %in% colnames(df)) next
+    val <- suppressWarnings(as.numeric(df[[d[["num"]]]]) / as.numeric(df[[d[["den"]]]]))
+    df[[nm]] <- ifelse(is.finite(val), sprintf("%.4f", val), "")
+  }
+  df
+}
+
+# ── Più file: unione per nome di colonna ─────────────────────────────────────
+# Le colonne che mancano in un file restano vuote per i suoi campioni;
+# source_file dice da quale file viene ogni campione (solo con più file).
+read_winrhizo_files <- function(paths, names = basename(paths)) {
+  dfs <- lapply(seq_along(paths), function(i) {
+    tryCatch(parse_winrhizo(paths[i]),
+             error = function(e) stop(names[i], ": ", conditionMessage(e), call. = FALSE))
+  })
+  orig_ids <- unique(vapply(dfs, function(d) attr(d, "orig_id_col"), ""))
+  missing  <- character()
+  if (length(dfs) == 1) {
+    out <- dfs[[1]]
+  } else {
+    all_cols <- unique(unlist(lapply(dfs, colnames)))
+    missing  <- unique(unlist(lapply(dfs, function(d) setdiff(all_cols, colnames(d)))))
+    out <- do.call(rbind, lapply(seq_along(dfs), function(i) {
+      d <- dfs[[i]]
+      for (cn in setdiff(all_cols, colnames(d))) d[[cn]] <- ""
+      d <- d[, all_cols, drop = FALSE]
+      d$source_file <- names[i]
+      d
+    }))
+    rownames(out) <- NULL
+  }
+  out <- add_derived_traits(out)
+  attr(out, "orig_id_col")  <- paste(orig_ids, collapse = ", ")
+  attr(out, "n_files")      <- length(dfs)
+  attr(out, "missing_cols") <- if (is.null(missing)) character() else missing
+  out
+}
+
 # ── Estrazione trattamento/repliche dal SampleId, con livelli configurabili ──
 # n_levels = 1: TRATTAMENTO_replica            (es. "XYZ_3" o "XYZ.3")
 # n_levels = 2: TRATTAMENTO_vaso(.|_)pianta    (es. "X_Y_Z_1_2", "X_Y_Z_1.2" o "X_Y_Z.1.2")
@@ -827,7 +1004,7 @@ apply_rename <- function(df) {
 }
 
 pivot_long <- function(df) {
-  id_cols    <- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant")
+  id_cols    <- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant", "source_file")
   id_present <- id_cols[id_cols %in% colnames(df)]
   param_cols <- setdiff(colnames(df), id_present)
   if (!length(param_cols)) return(df)
@@ -888,6 +1065,133 @@ collapse_to_unit <- function(df, param, trt_col = "treatment") {
     out <- data.frame(trt = out$trt, v = out$x, stringsAsFactors = FALSE)
   }
   names(out) <- c(trt_col, param)
+  out
+}
+
+# ── Controllo qualità ────────────────────────────────────────────────────────
+# Segnala senza escludere nulla da solo: scansioni duplicate, valori mancanti,
+# zeri nelle misure di dimensione e possibili outlier per trattamento.
+QC_ISSUES        <- c("duplicate", "missing", "zero", "outlier")
+QC_SIZE_COLS     <- c("Length(cm)", "ProjArea(cm2)", "SurfArea(cm2)", "AvgDiam(mm)", "RootVolume(cm3)")
+# Outlier: |log(valore) - mediana| / MAD > 5, solo sulle misure principali e con
+# almeno 5 campioni per trattamento. Con pochi campioni la soglia classica di 3,5
+# segnala per errore circa un gruppo su sei (simulazione con dati log-normali,
+# CV 25%, 6 campioni); con 5 si scende a circa il 6% e restano visibili le
+# scansioni fallite o i detriti, che si discostano di molte volte dalla mediana.
+QC_OUTLIER_COLS  <- c("Length(cm)", "SurfArea(cm2)", "AvgDiam(mm)", "RootVolume(cm3)")
+QC_OUTLIER_MIN_N <- 5
+QC_OUTLIER_Z     <- 5
+
+# Formati di data e ora provati in ordine: giorno/mese prima di mese/giorno
+# (strptime ignora i caratteri in più, quindi AM/PM ha formati a parte)
+DATETIME_FORMATS <- c("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y/%m/%d %H:%M:%S", "%Y/%m/%d %H:%M",
+                      "%d/%m/%Y %H:%M:%S", "%d/%m/%Y %H:%M", "%d.%m.%Y %H:%M:%S", "%d.%m.%Y %H:%M",
+                      "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M")
+DATETIME_FORMATS_AMPM <- c("%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %I:%M %p", "%Y-%m-%d %I:%M:%S %p")
+
+# Il primo formato che legge tutti i valori; NULL se nessuno ci riesce
+parse_scan_time <- function(x) {
+  x  <- trimws(as.character(x))
+  ok <- !is.na(x) & nzchar(x)
+  if (!any(ok)) return(NULL)
+  ampm <- any(grepl("[AaPp]\\.?[Mm]\\.?$", x[ok]))
+  for (f in if (ampm) DATETIME_FORMATS_AMPM else DATETIME_FORMATS) {
+    tm <- as.POSIXct(x, format = f, tz = "UTC")
+    if (!anyNA(tm[ok])) return(tm)
+  }
+  NULL
+}
+
+sample_id_col <- function(df) if ("SampleId" %in% colnames(df)) "SampleId" else colnames(df)[1]
+
+# Righe con lo stesso SampleId; "older" sono quelle da escludere per tenere la
+# scansione più recente (per data e ora, altrimenti l'ultima nel file).
+qc_duplicates <- function(df) {
+  if (!"SampleId" %in% colnames(df)) return(list(rows = integer(), older = integer(), by_time = FALSE))
+  ids <- as.character(df$SampleId)
+  dup <- which(ids %in% ids[duplicated(ids)])
+  tm  <- if ("datetime" %in% colnames(df)) parse_scan_time(df$datetime) else NULL
+  if (!length(dup)) return(list(rows = integer(), older = integer(), by_time = !is.null(tm)))
+  key <- if (is.null(tm)) seq_along(ids) else as.numeric(tm)
+  older <- unlist(lapply(split(dup, ids[dup]), function(r) {
+    setdiff(r, r[order(key[r], r, decreasing = TRUE)][1])
+  }), use.names = FALSE)
+  list(rows = dup, older = sort(as.integer(older)), by_time = !is.null(tm))
+}
+
+# Una riga per segnalazione: row, issue, parameter, value
+qc_check <- function(df, params, trt_col = "treatment") {
+  issues <- list()
+  add <- function(row, issue, parameter = NA_character_, value = NA_character_) {
+    issues[[length(issues) + 1]] <<- data.frame(row = as.integer(row), issue = issue, parameter = parameter,
+                                                 value = as.character(value), stringsAsFactors = FALSE)
+  }
+  d <- qc_duplicates(df)
+  if (length(d$rows)) {
+    add(d$rows, "duplicate", value = if ("datetime" %in% colnames(df)) df$datetime[d$rows] else NA_character_)
+  }
+  for (p in params) {
+    raw <- as.character(df[[p]])
+    v   <- suppressWarnings(as.numeric(raw))
+    miss <- which(is.na(v))
+    if (length(miss)) add(miss, "missing", p, "")
+    if (p %in% QC_SIZE_COLS) {
+      zero <- which(!is.na(v) & v == 0)
+      if (length(zero)) add(zero, "zero", p, raw[zero])
+    }
+  }
+  if (trt_col %in% colnames(df)) {
+    trt <- as.character(df[[trt_col]])
+    for (p in intersect(params, QC_OUTLIER_COLS)) {
+      v <- suppressWarnings(as.numeric(df[[p]]))
+      for (g in unique(trt)) {
+        idx <- which(trt == g & !is.na(v))
+        if (length(idx) < QC_OUTLIER_MIN_N) next
+        # scala logaritmica: le misure morfologiche sono positive e asimmetriche
+        x <- if (all(v[idx] > 0)) log(v[idx]) else v[idx]
+        s <- mad(x)
+        if (!is.finite(s) || s == 0) next
+        hit <- idx[abs(x - median(x)) / s > QC_OUTLIER_Z]
+        if (length(hit)) add(hit, "outlier", p, df[[p]][hit])
+      }
+    }
+  }
+  if (!length(issues)) {
+    return(data.frame(row = integer(), issue = character(), parameter = character(),
+                      value = character(), stringsAsFactors = FALSE))
+  }
+  out <- do.call(rbind, issues)
+  out <- out[order(out$row, match(out$issue, QC_ISSUES)), ]
+  rownames(out) <- NULL
+  out
+}
+
+# Unità sperimentali per trattamento (vasi, se presenti), come nel grafico
+qc_balance <- function(df, trt_col = "treatment", trt_order = NULL) {
+  if (!nrow(df) || !trt_col %in% colnames(df)) return(NULL)
+  key <- if (has_pot_level(df)) {
+    pot <- as.character(df$pot)
+    ifelse(is.na(pot) | pot == "", paste0(".row", seq_along(pot)), pot)
+  } else as.character(seq_len(nrow(df)))
+  trts <- order_treatments(df[[trt_col]], trt_order)
+  n <- vapply(trts, function(tr) length(unique(key[df[[trt_col]] == tr])), integer(1))
+  data.frame(treatment = trts, n = unname(n), stringsAsFactors = FALSE)
+}
+
+# Report scaricabile: segnalazioni ed esclusioni manuali (issue = "manual")
+qc_report <- function(df, issues, excluded) {
+  manual <- setdiff(excluded, issues$row)
+  rep <- rbind(issues, if (length(manual))
+    data.frame(row = as.integer(manual), issue = "manual", parameter = NA_character_,
+               value = NA_character_, stringsAsFactors = FALSE))
+  rep <- rep[order(rep$row), , drop = FALSE]
+  out <- data.frame(SampleId = df[[sample_id_col(df)]][rep$row], stringsAsFactors = FALSE)
+  if ("treatment" %in% colnames(df))   out$treatment   <- df$treatment[rep$row]
+  if ("source_file" %in% colnames(df)) out$source_file <- df$source_file[rep$row]
+  out$issue     <- rep$issue
+  out$parameter <- rep$parameter
+  out$value     <- rep$value
+  out$excluded  <- rep$row %in% excluded
   out
 }
 
@@ -1178,7 +1482,7 @@ render_chart_file <- function(spec, path, device = "png", err_msg = "Export fail
 
 # ── Parametri numerici disponibili per il grafico (dati wide) ────────────────
 get_available_chart_params <- function(df) {
-  excl <- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant")
+  excl <- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant", "source_file")
   cand <- setdiff(colnames(df), excl)
   cand[vapply(cand, function(c) {
     !all(is.na(suppressWarnings(as.numeric(df[[c]]))))
@@ -1363,6 +1667,25 @@ ui <- page_fluid(
     }
     .chart-wrap img { width: 100%; height: auto; display: block; border-radius: 4px; }
     .chart-hint { font-size: .82rem; color: #5A6B58; margin-bottom: 1rem; }
+    .col-toggle.col-derived { border-style: dashed; }
+    .csv-sep-row { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-top: 1.1rem; }
+    .csv-sep-lbl { font-size: .9rem; font-weight: 600; color: #5A6B58; }
+    .csv-sep-hint { font-size: .8rem; color: #5A6B58; }
+    .seg-switch { display: inline-flex; border: 1.5px solid #C5D4C2; border-radius: 6px; overflow: hidden; }
+    .seg-btn { padding: .3rem .75rem; font-size: .85rem; font-weight: 600; background: #fff; color: #5A6B58; border: none; border-right: 1px solid #C5D4C2; cursor: pointer; }
+    .seg-btn:last-child { border-right: none; }
+    .seg-btn.active { background: #3A6B35; color: #fff; }
+    .qc-table td { vertical-align: top; }
+    .qc-table td:last-child { white-space: normal; min-width: 14rem; }
+    .qc-table tr.qc-excluded td { opacity: .45; }
+    .qc-include { width: 1.05rem; height: 1.05rem; cursor: pointer; accent-color: #3A6B35; }
+    .qc-chip { display: inline-block; font-size: .76rem; padding: .1rem .45rem; margin: .1rem .25rem .1rem 0; border-radius: 4px; border: 1px solid #FED7AA; background: #FFF7ED; color: #92400E; }
+    .qc-chip-duplicate { border-color: #BFDBFE; background: #EFF6FF; color: #1E40AF; }
+    .qc-chip-outlier   { border-color: #DDD6FE; background: #F5F3FF; color: #5B21B6; }
+    .qc-ok { font-size: .92rem; font-weight: 600; color: #166534; margin-bottom: 1rem; }
+    .qc-dups { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .qc-dups .chart-hint { margin-bottom: 0; }
+    #qc_drop_dups { border: 1.5px solid #1D4ED8; color: #1D4ED8; background: transparent; font-weight: 600; border-radius: 6px; }
     #example_btn { display: inline-block; margin-top: .6rem; font-size: .92rem; font-weight: 600; color: #3A6B35; }
     .chart-type-grid { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
     .chart-type-card {
@@ -1460,6 +1783,15 @@ ui <- page_fluid(
     body.dark .chart-wrap { background: #1E261D; border-color: #334430; }
     body.dark .chart-hint { color: #7A9975; }
     body.dark #example_btn { color: #6FCF7F; }
+    body.dark .csv-sep-lbl, body.dark .csv-sep-hint { color: #7A9975; }
+    body.dark .seg-switch { border-color: #334430; }
+    body.dark .seg-btn { background: #1E261D; color: #7A9975; border-color: #334430; }
+    body.dark .seg-btn.active { background: #3A6B35; color: #fff; }
+    body.dark .qc-chip { background: #2D2010; border-color: #5A3E1A; color: #D4A050; }
+    body.dark .qc-chip-duplicate { background: #16203D; border-color: #3B5FE0; color: #93B4FA; }
+    body.dark .qc-chip-outlier   { background: #261A3D; border-color: #9F6BF0; color: #CBB2F5; }
+    body.dark .qc-ok { color: #6FCF7F; }
+    body.dark #qc_drop_dups { border-color: #3B5FE0; color: #93B4FA; }
     body.dark .chart-type-card { background: #1E261D; border-color: #334430; }
     body.dark .chart-type-card.active { border-color: #22B8CF; background: #122A30; box-shadow: 0 0 0 1px #22B8CF; }
     body.dark .chart-type-title { color: #67E8F9; }
@@ -1505,11 +1837,31 @@ ui <- page_fluid(
       mq.addEventListener('change', function(e) { applyDark(e.matches); });
     })();
 
+    // ── Preferenze ricordate in questo browser (mai i dati del file) ─────────
+    var PREF_KEY = 'cleanrhizo.prefs';
+    function loadPrefs() {
+      try { return JSON.parse(window.localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; }
+    }
+    function savePref(key, value) {
+      try {
+        var p = loadPrefs(); p[key] = value;
+        window.localStorage.setItem(PREF_KEY, JSON.stringify(p));
+      } catch (e) {}
+    }
+    $(document).on('shiny:connected', function() {
+      var p = loadPrefs();
+      if (['en', 'it', 'es', 'fr'].indexOf(p.lang) >= 0) setLang(p.lang);
+      if ([1, 2, 3].indexOf(p.scheme) >= 0) Shiny.setInputValue('sampleid_scheme', p.scheme, {priority: 'event'});
+      if (['npg', 'okabe', 'gray'].indexOf(p.palette) >= 0) Shiny.setInputValue('chart_palette', p.palette);
+      if (['semicolon', 'comma'].indexOf(p.csv_sep) >= 0) Shiny.setInputValue('csv_sep', p.csv_sep);
+    });
+
     function setLang(lang) {
       document.querySelectorAll('.lang-btn').forEach(function(b) {
         b.classList.toggle('active', b.getAttribute('data-lang') === lang);
       });
       Shiny.setInputValue('ui_lang', lang, {priority: 'event'});
+      savePref('lang', lang);
     }
 
     function setScheme(el, levels) {
@@ -1517,6 +1869,28 @@ ui <- page_fluid(
         c.classList.toggle('active', c === el);
       });
       Shiny.setInputValue('sampleid_scheme', levels, {priority: 'event'});
+      savePref('scheme', levels);
+    }
+
+    function setCsvSep(el, value) {
+      el.parentNode.querySelectorAll('.seg-btn').forEach(function(b) {
+        b.classList.toggle('active', b === el);
+      });
+      Shiny.setInputValue('csv_sep', value, {priority: 'event'});
+      savePref('csv_sep', value);
+    }
+
+    function toggleQc(el) {
+      var row = el.closest('tr');
+      if (row) row.classList.toggle('qc-excluded', !el.checked);
+      Shiny.setInputValue('qc_toggle', {row: parseInt(el.getAttribute('data-row'), 10), include: el.checked},
+                          {priority: 'event'});
+    }
+
+    function toggleQcShowAll() {
+      var el = document.getElementById('qc-show-all-toggle');
+      var on = el.classList.toggle('on');
+      Shiny.setInputValue('qc_show_all', on, {priority: 'event'});
     }
 
     function updateSegmentRole(sel) {
@@ -1596,6 +1970,7 @@ ui <- page_fluid(
         c.classList.toggle('active', c === el);
       });
       Shiny.setInputValue(input, value, {priority: 'event'});
+      if (input === 'chart_palette') savePref('palette', value);
     }
 
     // Sposta l'elemento vicino, non quello cliccato: il pulsante resta a fuoco.
@@ -1663,6 +2038,7 @@ ui <- page_fluid(
   uiOutput("step3_panel"),
   uiOutput("preview_panel"),
   uiOutput("treatment_panel"),
+  uiOutput("qc_panel"),
   uiOutput("pivot_panel"),
   uiOutput("summary_panel"),
   uiOutput("error_panel"),
@@ -1683,6 +2059,8 @@ server <- function(input, output, session) {
     chart_spec = NULL,  # argomenti dell'ultimo grafico, riusati per PDF e SVG
     is_example = FALSE, # TRUE quando i dati caricati sono quelli di esempio
     upload_n  = 0L,   # contatore upload: rende univoci gli ID dei campi trattamento
+    excluded  = integer(),  # righe escluse al controllo qualità (posizione nei dati)
+    qc_version = 0L,  # ridisegna la tabella QC dopo le azioni di gruppo
     sel_cols  = NULL  # ultima selezione colonne, conservata ai re-render
   )
 
@@ -1692,6 +2070,9 @@ server <- function(input, output, session) {
 
   lang <- reactive({ if (is.null(input$ui_lang)) "en" else input$ui_lang })
   t    <- reactive({ TR[[lang()]] })
+
+  # Separatore di tutti i CSV scaricati
+  csv_sep <- reactive({ if (identical(input$csv_sep, "comma")) "," else ";" })
 
   output$app_subtitle <- renderUI({
     tx <- t()
@@ -1749,7 +2130,7 @@ server <- function(input, output, session) {
       tags$a(href = "https://www.mauromaver.eu", target = "_blank",
              style = "color:#3A6B35; font-weight:700; text-decoration:underline;", "Mauro Maver"),
       " · ",
-      tags$span(style = "color:#9CA3AF; font-size:.88rem;", "v.1.2"),
+      tags$span(style = "color:#9CA3AF; font-size:.88rem;", "v.1.3"),
       cr$bug,
       tags$a(href = "https://github.com/Stramon1um", target = "_blank",
              style = "color:#3A6B35; font-weight:600; text-decoration:underline;", "GitHub"),
@@ -1765,41 +2146,53 @@ server <- function(input, output, session) {
     tx <- t()
     div(class = "wr-card",
       p(class = "section-label", tx$step1),
-      fileInput("file_in", label = NULL, accept = c(".txt", "text/plain"),
+      fileInput("file_in", label = NULL, accept = c(".txt", "text/plain"), multiple = TRUE,
                 placeholder = tx$file_placeholder, buttonLabel = tx$file_btn),
       actionLink("example_btn", tx$example_btn, icon = icon("seedling")),
       uiOutput("file_info_chip")
     )
   })
 
-  load_data <- function(path, base_name, is_example = FALSE) {
+  # Uno o più file; con più file il nome di base è quello del primo + "_merged"
+  load_data <- function(paths, names, is_example = FALSE) {
     rv$df_raw <- rv$df_clean <- rv$df_trt <- rv$df_final <- rv$error <- rv$chart_png_b64 <- NULL
     rv$upload_n <- rv$upload_n + 1L
     rv$sel_cols <- NULL
+    rv$excluded <- integer()
     rv$is_example <- is_example
     tryCatch({
-      rv$df_raw    <- parse_winrhizo(path)
-      rv$base_name <- base_name
+      rv$df_raw    <- read_winrhizo_files(paths, names)
+      base         <- sub("\\.[^.]+$", "", names[1])
+      rv$base_name <- if (length(paths) > 1) paste0(base, "_merged") else base
     }, error = function(e) rv$error <- conditionMessage(e))
   }
 
   observeEvent(input$file_in, {
-    load_data(input$file_in$datapath, sub("\\.[^.]+$", "", input$file_in$name))
+    load_data(input$file_in$datapath, input$file_in$name)
   })
 
   observeEvent(input$example_btn, {
     f <- tempfile(fileext = ".txt")
     writeLines(EXAMPLE_WINRHIZO, f)
     scheme(EXAMPLE_SCHEME)
-    load_data(f, "example_winrhizo", is_example = TRUE)
+    load_data(f, "example_winrhizo.txt", is_example = TRUE)
     unlink(f)
   })
 
   output$file_info_chip <- renderUI({
     req(rv$df_raw)
+    tx <- t()
+    df <- rv$df_raw
+    n_files <- attr(df, "n_files")
+    missing <- attr(df, "missing_cols")
+    # colonne lette dai file, senza quelle aggiunte dall'app
+    n_cols  <- sum(!colnames(df) %in% c(names(DERIVED_TRAITS), "source_file"))
     tagList(
-      div(class = "file-chip", t()$file_info(nrow(rv$df_raw), ncol(rv$df_raw))),
-      if (rv$is_example) p(class = "chart-hint", style = "margin:.4rem 0 0;", t()$example_note)
+      div(class = "file-chip", tx$file_info(nrow(df), n_cols)),
+      if (isTRUE(n_files > 1)) div(class = "file-chip", style = "margin-left:.4rem;", tx$files_merged(n_files)),
+      if (length(missing)) div(class = "manual-warning", style = "margin:.6rem 0 0;",
+        icon("triangle-exclamation"), " ", tx$files_cols_warning, " ", paste(missing, collapse = ", ")),
+      if (rv$is_example) p(class = "chart-hint", style = "margin:.4rem 0 0;", tx$example_note)
     )
   })
 
@@ -1814,7 +2207,8 @@ server <- function(input, output, session) {
     n_active <- sum(all_cols %in% active_set)
     pills <- lapply(all_cols, function(col) {
       is_active <- col %in% active_set
-      tags$span(class = paste("col-toggle", if (is_active) "active" else "excluded"),
+      tags$span(class = paste("col-toggle", if (is_active) "active" else "excluded",
+                              if (col %in% names(DERIVED_TRAITS)) "col-derived"),
                 `data-col` = col, onclick = "toggleCol(this);", col)
     })
     div(class = "wr-card",
@@ -1825,7 +2219,9 @@ server <- function(input, output, session) {
       ),
       div(class = "col-grid", pills),
       p(class = "toggle-meta", id = "col-meta",
-        paste(n_active, tx$col_of, length(all_cols), tx$col_meta))
+        paste(n_active, tx$col_of, length(all_cols), tx$col_meta)),
+      if (any(names(DERIVED_TRAITS) %in% all_cols))
+        p(class = "toggle-meta", style = "margin-top:.5rem;", tx$derived_note)
     )
   })
 
@@ -1843,11 +2239,25 @@ server <- function(input, output, session) {
   # ── Step 3 ────────────────────────────────────────────────────────────────
   output$step3_panel <- renderUI({
     req(rv$df_raw)
+    tx  <- t()
+    sep <- if (identical(isolate(input$csv_sep), "comma")) "comma" else "semicolon"
+    sep_btn <- function(value, label) {
+      tags$button(type = "button", class = paste("seg-btn", if (value == sep) "active"),
+                  onclick = paste0("setCsvSep(this, '", value, "');"), label)
+    }
     div(class = "wr-card",
-      p(class = "section-label", t()$step3),
+      p(class = "section-label", tx$step3),
       div(style = "display:flex; gap:.8rem; align-items:center; flex-wrap:wrap;",
-        actionButton("clean_btn", t()$btn_clean, icon = icon("broom")),
+        actionButton("clean_btn", tx$btn_clean, icon = icon("broom")),
         div(class = "dl-wrap", uiOutput("dl_ui"))
+      ),
+      div(class = "csv-sep-row",
+        span(class = "csv-sep-lbl", tx$csv_sep_lbl),
+        div(class = "seg-switch",
+          sep_btn("semicolon", tx$csv_sep_semicolon),
+          sep_btn("comma",     tx$csv_sep_comma)
+        ),
+        span(class = "csv-sep-hint", tx$csv_sep_hint)
       )
     )
   })
@@ -1879,7 +2289,7 @@ server <- function(input, output, session) {
     req(rv$df_clean)
     session$sendCustomMessage("downloadCSV", list(
       filename = paste0(rv$base_name, "_clean.csv"),
-      content  = df_to_csv_string(rv$df_clean)
+      content  = df_to_csv_string(rv$df_clean, sep = csv_sep())
     ))
   })
 
@@ -2148,7 +2558,7 @@ server <- function(input, output, session) {
     req(rv$df_trt)
     session$sendCustomMessage("downloadCSV", list(
       filename = paste0(rv$base_name, "_treatments.csv"),
-      content  = df_to_csv_string(rv$df_trt)
+      content  = df_to_csv_string(rv$df_trt, sep = csv_sep())
     ))
   })
 
@@ -2163,12 +2573,154 @@ server <- function(input, output, session) {
   output$trt_preview_tbl <- renderTable({ req(rv$df_trt); rv$df_trt },
     striped = FALSE, hover = TRUE, bordered = FALSE, spacing = "xs", na = "")
 
-  # ── Step 5 ────────────────────────────────────────────────────────────────
+  # ── Step 5: Controllo qualità ────────────────────────────────────────────
+  # Le segnalazioni si calcolano su tutti i campioni, così l'elenco non cambia
+  # mentre si escludono; le esclusioni valgono per i passaggi 6-8.
+  kept_df <- reactive({
+    req(rv$df_trt)
+    ex <- rv$excluded[rv$excluded <= nrow(rv$df_trt)]
+    out <- if (length(ex)) rv$df_trt[-ex, , drop = FALSE] else rv$df_trt
+    rownames(out) <- NULL
+    out
+  })
+
+  qc <- reactive({
+    req(rv$df_trt)
+    df <- rv$df_trt
+    list(issues = qc_check(df, get_available_chart_params(df)), dups = qc_duplicates(df))
+  })
+
+  # Dopo ogni modifica il file finale e il grafico vanno rigenerati
+  set_excluded <- function(rows) {
+    rv$excluded <- sort(unique(as.integer(rows)))
+    rv$df_final <- rv$chart_png_b64 <- NULL
+  }
+
+  observeEvent(input$qc_toggle, {
+    r <- as.integer(input$qc_toggle$row)
+    if (isTRUE(input$qc_toggle$include)) set_excluded(setdiff(rv$excluded, r))
+    else set_excluded(c(rv$excluded, r))
+  })
+  observeEvent(input$qc_drop_dups, {
+    set_excluded(c(rv$excluded, qc()$dups$older))
+    rv$qc_version <- rv$qc_version + 1L
+  })
+  observeEvent(input$qc_reset, {
+    set_excluded(integer())
+    rv$qc_version <- rv$qc_version + 1L
+  })
+
+  output$qc_panel <- renderUI({
+    req(rv$df_trt)
+    rv$qc_version
+    tx   <- t()
+    df   <- rv$df_trt
+    q    <- qc()
+    excl <- isolate(rv$excluded)  # le caselle cambiano già nel browser
+    sid  <- sample_id_col(df)
+    flagged  <- sort(unique(q$issues$row))
+    show_all <- isTRUE(input$qc_show_all)
+    rows <- if (show_all) seq_len(nrow(df)) else sort(unique(c(flagged, excl)))
+    issue_lbl <- c(duplicate = tx$qc_issue_duplicate, missing = tx$qc_issue_missing,
+                   zero = tx$qc_issue_zero, outlier = tx$qc_issue_outlier)
+    chips_for <- function(i) {
+      iss <- q$issues[q$issues$row == i, , drop = FALSE]
+      lapply(intersect(QC_ISSUES, iss$issue), function(type) {
+        pars <- unique(iss$parameter[iss$issue == type & !is.na(iss$parameter)])
+        span(class = paste0("qc-chip qc-chip-", type),
+             paste0(issue_lbl[[type]], if (length(pars)) paste0(": ", paste(pars, collapse = ", "))))
+      })
+    }
+    has_dt  <- "datetime" %in% colnames(df)
+    has_src <- "source_file" %in% colnames(df)
+    header <- tags$thead(tags$tr(
+      tags$th(tx$qc_col_include), tags$th(tx$trt_col_sample), tags$th(tx$trt_manual_role_treatment),
+      if (has_dt) tags$th("datetime"), if (has_src) tags$th("source_file"), tags$th(tx$qc_col_issues)
+    ))
+    body <- lapply(rows, function(i) {
+      inc <- !(i %in% excl)
+      tags$tr(class = if (!inc) "qc-excluded",
+        tags$td(style = "text-align:center;",
+          tags$input(type = "checkbox", class = "qc-include", `data-row` = i, checked = if (inc) NA,
+                     `aria-label` = paste(tx$qc_col_include, df[[sid]][i]), onchange = "toggleQc(this);")),
+        tags$td(tags$code(df[[sid]][i])),
+        tags$td(class = "trt-detected", df$treatment[i]),
+        if (has_dt)  tags$td(df$datetime[i]),
+        if (has_src) tags$td(df$source_file[i]),
+        tags$td(chips_for(i))
+      )
+    })
+
+    div(class = "wr-card",
+      p(class = "section-label", tx$step_qc),
+      p(class = "chart-hint", tx$qc_hint),
+      uiOutput("qc_stats"),
+      if (!length(flagged)) p(class = "qc-ok", icon("circle-check"), " ", tx$qc_none),
+      if (length(q$dups$older)) div(class = "qc-dups",
+        actionButton("qc_drop_dups", tx$qc_drop_dups, icon = icon("clone")),
+        span(class = "chart-hint", if (q$dups$by_time) tx$qc_dups_by_time else tx$qc_dups_by_order)
+      ),
+      div(id = "qc-show-all-toggle", class = paste("pivot-toggle", if (show_all) "on"),
+          onclick = "toggleQcShowAll();",
+        div(class = "pivot-switch"),
+        div(div(class = "pivot-label", tx$qc_show_all_label),
+            div(class = "pivot-sub",   tx$qc_show_all_sub))
+      ),
+      if (length(rows)) div(class = "preview-wrap", style = "margin-bottom:1rem;",
+        tags$table(class = "trt-table qc-table", header, tags$tbody(body))),
+      p(class = "chart-hint", tx$qc_regen_note),
+      div(style = "display:flex; gap:.8rem; align-items:center; flex-wrap:wrap;",
+        div(class = "dl-wrap", actionButton("dl_qc_btn", tx$btn_dl_qc, icon = icon("download"))),
+        uiOutput("qc_reset_ui")
+      )
+    )
+  })
+
+  # Conteggi e bilanciamento: seguono le esclusioni senza ridisegnare la tabella
+  output$qc_stats <- renderUI({
+    req(rv$df_trt)
+    tx  <- t()
+    q   <- qc()
+    bal <- qc_balance(kept_df(), trt_order = input$trt_order)
+    stat <- function(v, lbl) div(class = "stat-item", span(class = "stat-val", v), span(class = "stat-lbl", lbl))
+    msg <- NULL
+    if (!is.null(bal) && length(unique(bal$n)) > 1) {
+      units <- if (has_pot_level(kept_df())) tx$qc_units_pot else tx$qc_units
+      msg <- tagList(tags$strong(tx$qc_balance_lbl),
+                     paste0(" (", units, "): ", paste(paste(bal$treatment, bal$n), collapse = " · "), "."))
+    }
+    if (!is.null(bal) && any(bal$n == 1)) msg <- tagList(msg, tx$qc_single)
+    tagList(
+      div(class = "stats-strip",
+        stat(nrow(rv$df_trt), tx$stat_samples),
+        stat(length(unique(q$issues$row)), tx$qc_stat_flagged),
+        stat(length(rv$excluded), tx$qc_stat_excluded)
+      ),
+      if (!is.null(msg)) div(class = "manual-warning", icon("triangle-exclamation"), " ", msg)
+    )
+  })
+
+  output$qc_reset_ui <- renderUI({
+    req(length(rv$excluded) > 0)
+    tags$button(class = "link-btn",
+      onclick = "Shiny.setInputValue('qc_reset', Math.random(), {priority:'event'});",
+      icon("rotate-left"), " ", t()$qc_reset)
+  })
+
+  observeEvent(input$dl_qc_btn, {
+    req(rv$df_trt)
+    session$sendCustomMessage("downloadCSV", list(
+      filename = paste0(rv$base_name, "_qc.csv"),
+      content  = df_to_csv_string(qc_report(rv$df_trt, qc()$issues, rv$excluded), sep = csv_sep())
+    ))
+  })
+
+  # ── Step 6: Formato finale ───────────────────────────────────────────────
   output$pivot_panel <- renderUI({
     req(rv$df_trt)
     tx <- t()
     div(class = "wr-card",
-      p(class = "section-label", tx$step5),
+      p(class = "section-label", tx$step_final),
       div(id = "pivot-toggle",
           class = paste("pivot-toggle", if (isTRUE(isolate(input$pivot_long))) "on"), onclick = "togglePivot();",
         div(class = "pivot-switch"),
@@ -2187,8 +2739,13 @@ server <- function(input, output, session) {
   observeEvent(input$pivot_btn, {
     req(rv$df_trt)
     rv$df_final <- rv$error <- NULL
+    df <- kept_df()
+    if (!nrow(df)) {
+      rv$error <- t()$qc_all_excluded
+      return()
+    }
     tryCatch({
-      rv$df_final <- if (isTRUE(input$pivot_long)) pivot_long(rv$df_trt) else rv$df_trt
+      rv$df_final <- if (isTRUE(input$pivot_long)) pivot_long(df) else df
     }, error = function(e) rv$error <- conditionMessage(e))
   })
 
@@ -2201,7 +2758,7 @@ server <- function(input, output, session) {
     req(rv$df_final)
     session$sendCustomMessage("downloadCSV", list(
       filename = paste0(rv$base_name, "_final.csv"),
-      content  = df_to_csv_string(rv$df_final)
+      content  = df_to_csv_string(rv$df_final, sep = csv_sep())
     ))
   })
 
@@ -2216,6 +2773,8 @@ server <- function(input, output, session) {
         div(class="stat-item",
           span(class="stat-val", if ("parameter" %in% colnames(rv$df_final)) "long" else "wide"),
           span(class="stat-lbl", tx$stat_format)),
+        if (length(rv$excluded)) div(class="stat-item",
+          span(class="stat-val", length(rv$excluded)), span(class="stat-lbl", tx$stat_excluded)),
         div(class="stat-item",
           span(class="stat-val", paste0(rv$base_name, "_final.csv")),
           span(class="stat-lbl", tx$stat_file))
@@ -2227,22 +2786,21 @@ server <- function(input, output, session) {
   output$final_preview_tbl <- renderTable({ req(rv$df_final); rv$df_final },
     striped = FALSE, hover = TRUE, bordered = FALSE, spacing = "xs", na = "")
 
-  # ── Step 6: Tabella riassuntiva ──────────────────────────────────────────
-  # Dati wide del passaggio 4, come il grafico: non dipende dal formato finale.
+  # ── Step 7: Tabella riassuntiva ──────────────────────────────────────────
+  # Dati wide dei campioni inclusi, come il grafico: non dipende dal formato finale.
   summary_df <- reactive({
-    req(rv$df_trt)
-    format_summary(summary_table(rv$df_trt, get_available_chart_params(rv$df_trt),
-                                 trt_order = input$trt_order))
+    df <- kept_df()
+    format_summary(summary_table(df, get_available_chart_params(df), trt_order = input$trt_order))
   })
 
   output$summary_panel <- renderUI({
     req(rv$df_final)
-    if (!length(get_available_chart_params(rv$df_trt))) return(NULL)
+    if (!length(get_available_chart_params(kept_df()))) return(NULL)
     tx <- t()
     div(class = "wr-card",
-      p(class = "section-label", tx$step6),
+      p(class = "section-label", tx$step_summary),
       p(class = "chart-hint", tx$summary_hint),
-      if (has_pot_level(rv$df_trt))
+      if (has_pot_level(kept_df()))
         p(class = "chart-hint", style = "font-weight:600;", tx$summary_pot_note),
       div(class = "preview-wrap", style = "margin-bottom:1rem;", tableOutput("summary_tbl")),
       div(class = "dl-wrap", actionButton("dl_summary_btn", tx$btn_dl_summary, icon = icon("download")))
@@ -2254,11 +2812,11 @@ server <- function(input, output, session) {
   observeEvent(input$dl_summary_btn, {
     session$sendCustomMessage("downloadCSV", list(
       filename = paste0(rv$base_name, "_summary.csv"),
-      content  = df_to_csv_string(summary_df())
+      content  = df_to_csv_string(summary_df(), sep = csv_sep())
     ))
   })
 
-  # ── Step 7: Grafico esplorativo ──────────────────────────────────────────
+  # ── Step 8: Grafico esplorativo ──────────────────────────────────────────
   output$chart_panel <- renderUI({
     req(rv$df_final)
     tx <- t()
@@ -2266,10 +2824,10 @@ server <- function(input, output, session) {
     if (!"treatment" %in% colnames(rv$df_final)) return(NULL)
 
     # parametri = colonne numeriche, escluse id/treatment/replicate
-    avail_params <- get_available_chart_params(rv$df_trt)
+    avail_params <- get_available_chart_params(kept_df())
 
     if (!length(avail_params)) {
-      return(div(class = "wr-card", p(class = "section-label", tx$step7),
+      return(div(class = "wr-card", p(class = "section-label", tx$step_chart),
                   p(style = "font-size:.92rem; color:#9CA3AF;", tx$chart_no_params)))
     }
 
@@ -2302,7 +2860,7 @@ server <- function(input, output, session) {
           span(class = "palette-swatch", style = paste0("background:", col, ";"))
         })))
     }
-    trts <- order_treatments(rv$df_trt$treatment, isolate(input$trt_order))
+    trts <- order_treatments(kept_df()$treatment, isolate(input$trt_order))
     order_items <- lapply(trts, function(tr) {
       div(class = "trt-order-item", `data-trt` = tr,
         tags$button(type = "button", class = "trt-move trt-move-left", `aria-label` = tx$order_left,
@@ -2314,7 +2872,7 @@ server <- function(input, output, session) {
     })
 
     div(class = "wr-card",
-      p(class = "section-label", tx$step7),
+      p(class = "section-label", tx$step_chart),
       p(class = "chart-hint", tx$chart_hint),
       if (has_pot_level(rv$df_final))
         p(class = "chart-hint", style = "font-weight:600;", tx$chart_pot_note),
@@ -2369,14 +2927,14 @@ server <- function(input, output, session) {
     req(rv$df_final)
     rv$chart_png_b64 <- rv$error <- NULL
 
-    avail_params <- get_available_chart_params(rv$df_trt)
+    avail_params <- get_available_chart_params(kept_df())
     sel_params   <- avail_params[avail_params %in% input$chart_params]
     if (!length(sel_params)) sel_params <- avail_params
     if (!length(sel_params)) return(NULL)
 
-    # Il grafico usa sempre i dati wide del passaggio 4: riconvertire il formato
+    # Il grafico usa sempre i dati wide dei campioni inclusi: riconvertire il formato
     # long con reshape() perderebbe i campioni con pot/plant/replicate vuoti.
-    plot_df <- rv$df_trt
+    plot_df <- kept_df()
     spec <- list(
       df          = plot_df,
       params      = sel_params,
@@ -2451,7 +3009,7 @@ server <- function(input, output, session) {
   })
   observeEvent(input$clear_chart, { rv$chart_png_b64 <- NULL })
 
-  # ── Errori dei passaggi 4-7 (quelli precedenti sono in preview_panel) ───────
+  # ── Errori dei passaggi 4-8 (quelli precedenti sono in preview_panel) ───────
   output$error_panel <- renderUI({
     req(rv$error, rv$df_clean)
     div(class = "wr-card",
