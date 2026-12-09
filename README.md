@@ -22,7 +22,7 @@ Your preferences (language, color palette, sample naming scheme and CSV separato
 
 1. **Load** one or more `.txt` files exported by WinRhizo, or try the app with the built-in synthetic example data. Several files are merged by column name.
 2. **Select columns** to keep. The main morphological traits are preselected: `Length(cm)`, `SurfArea(cm2)`, `AvgDiam(mm)`, `RootVolume(cm3)`, `Tips`, `Forks`, `Crossings`. Two derived traits can be added: `TipsPerLength(1/cm)` and `ForksPerLength(1/cm)`.
-3. **Clean**: sub-header rows are removed and columns are renamed (`SampleId`, `datetime`). Choose `;` or `,` as CSV separator.
+3. **Clean**: sub-header rows are removed and columns are renamed (`SampleId`, `datetime`). Choose `;` (decimal comma) or `,` (decimal point) as CSV separator.
 4. **Assign treatments and replicates** decoded from the sample name (see below). Each detected treatment can be renamed manually.
 5. **Check quality**: duplicate scans, missing or zero values, possible outliers and unbalanced replicates are flagged, and samples can be excluded (see below).
 6. **Export** a tidy CSV in wide or long format (`parameter`, `value`).
@@ -78,7 +78,7 @@ Excluded samples are left out of the final file, the summary table and the chart
 | `<name>_summary.csv` | n, mean, SD and SE per treatment and parameter |
 | `<name>_chart.png` / `.pdf` / `.svg` | exploratory chart (PNG at 300 dpi) |
 
-With several input files, `<name>` is the first file name followed by `_merged`. CSV files use `;` as separator by default (`,` can be chosen in step 3) and `.` as decimal mark. In the summary table, numbers have 5 significant digits, and SD and SE are empty when *n* = 1.
+With several input files, `<name>` is the first file name followed by `_merged`. CSV files use `;` as separator and `,` as decimal mark by default, as Excel expects in Italian, Spanish, French and other European languages; with `,` as separator (step 3) the decimal mark is `.`, for English Excel, R or Python. Sample names, treatments and other identifiers are never changed. Files start with a UTF-8 byte order mark, so Excel shows accented names correctly. In the summary table, numbers have 5 significant digits, and SD and SE are empty when *n* = 1.
 
 ## How to cite
 

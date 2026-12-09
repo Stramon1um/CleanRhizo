@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### Export
+- CSV files with `;` as separator now use the decimal comma, as Excel expects in Italian, Spanish and French. Previously Excel read `104.750` as 104750 and could turn `1.5` into a date. With `,` as separator the decimal mark is still `.`. Identifiers (`SampleId`, treatment, pot, ...) are never changed.
+- CSV files start with a UTF-8 byte order mark, so Excel shows accented sample names (`Prè_1`) correctly.
+- Charts are downloaded through a Blob instead of a `data:` URI, like the CSV files, so large figures are not limited by the URI length.
+
+### Statistics
+- Pots are told apart by treatment as detected from the sample name. Previously, when two treatments were given the same custom name, pot 1 of one and pot 1 of the other were averaged as a single pot, halving *n* and changing SD and SE in the summary table, the chart and the replicate balance.
+
+### Interface
+- Deselecting every chart parameter and clicking "Generate chart" shows an error instead of drawing all parameters.
+- "Deselect all" columns or chart parameters is kept when the language changes.
+- Changing the naming scheme, the manual roles or a custom treatment name after step 4 clears the following steps and shows a note to apply the change again. Previously the final file, table and chart kept the old treatments without warning.
+- Including a sample again in step 5 removes the "All samples are excluded" error.
+- After the example data, your own files use the naming scheme you chose instead of the scheme of the example.
+- The name of the loaded file stays in the file field when the language changes.
+- Manual scheme: when no part has the Treatment role, the full sample name is used as treatment and a warning is shown. Previously the treatment was empty. The hint now says that all Treatment parts are joined, adjacent or not.
+- "Report issues on GitHub" opens the issues page of the repository instead of the author's profile.
+
+### Repository
+- Removed unused code: translations of a collapsible guide that was never built, an unused JavaScript variable, CSS rules that matched nothing, a check that was always false and the `anonymize_ip` option, which has no effect in Google Analytics 4.
+- Step 4 builds its table with one function for all schemes, and the list of identifier columns is defined once.
+- 13 new tests, including one that every translated text is used.
+
 ## v1.3 (2026-11-11)
 
 ### Quality control

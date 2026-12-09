@@ -162,7 +162,7 @@ cookieconsent.run({
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-GEXKYETG1W', { 'anonymize_ip': true });
+  gtag('config', 'G-GEXKYETG1W');
 </script>
 
 
@@ -290,8 +290,6 @@ TR &lt;- list(
     guide_why_body    = "Quando il nome del trattamento è composto da più parole unite da underscore (es. 100_PPM_UREA), l'app non ha modo di sapere a colpo d'occhio dove finisce il nome e dove iniziano i numeri di vaso e pianta: tutti gli underscore sembrano uguali. Usando il punto solo per introdurre i numeri di replica, il confine tra nome e numeri diventa sempre riconoscibile, qualunque sia la complessità del nome del trattamento.",
     guide_why_ex1     = "100_PPM_UREA_1_2 → ambiguo: l'ultimo '_1' potrebbe far parte del nome o essere il vaso",
     guide_why_ex2     = "100_PPM_UREA.1.2 → chiaro: trattamento 100_PPM_UREA, vaso 1, pianta 2",
-    guide_collapse    = "Comprimi guida",
-    guide_expand      = "Mostra guida",
     status_waiting   = "In attesa",
     status_loaded    = "✓ File caricato",
     status_clean     = "✓ File pulito",
@@ -313,13 +311,14 @@ TR &lt;- list(
     col_meta         = "colonne selezionate",
     col_of           = "di",
     err_no_cols      = "Seleziona almeno una colonna prima di generare il file pulito.",
+    err_no_params    = "Seleziona almeno un parametro prima di generare il grafico.",
     step3            = "3 — Genera il file pulito",
     btn_clean        = "Pulisci",
     btn_dl_clean     = "Scarica CSV pulito",
     csv_sep_lbl      = "Separatore dei file CSV:",
     csv_sep_semicolon = "; punto e virgola",
     csv_sep_comma    = ", virgola",
-    csv_sep_hint     = "Vale per tutti i CSV scaricati. Excel in italiano usa ';', Excel in inglese ','.",
+    csv_sep_hint     = "Vale per tutti i CSV scaricati. Con ';' i decimali usano la virgola (Excel in italiano), con ',' il punto (Excel in inglese, R, Python).",
     summary          = "Riepilogo",
     renamed_lbl      = "Colonne rinominate automaticamente:",
     stat_samples     = "campioni",
@@ -336,13 +335,15 @@ TR &lt;- list(
     trt_scheme_3     = "Manuale",
     trt_scheme_3_sub = "assegna tu il ruolo di ogni parte del nome",
     trt_manual_lbl   = "Assegna un ruolo a ciascuna parte del SampleId:",
-    trt_manual_hint  = "Basato sul primo campione del file. Riconosce underscore, punto e spazio come separatori. I segmenti consecutivi con lo stesso ruolo 'Trattamento' vengono uniti automaticamente.",
+    trt_manual_hint  = "Basato sul primo campione del file. Riconosce underscore, punto e spazio come separatori. Le parti con ruolo 'Trattamento' vengono unite in un unico nome, anche se non sono vicine.",
     trt_manual_role_treatment = "Trattamento",
     trt_manual_role_pot       = "Vaso",
     trt_manual_role_plant     = "Pianta",
     trt_manual_role_ignore    = "Ignora",
     trt_manual_mismatch = "Attenzione: alcuni SampleId hanno una struttura diversa dal campione di riferimento e non sono stati interpretati correttamente (mostrati con il nome originale come trattamento).",
     trt_scheme_mismatch = "Attenzione: alcuni SampleId non rispettano lo schema scelto. Il nome originale è usato come trattamento e le repliche restano vuote.",
+    trt_manual_no_trt = "Nessuna parte ha il ruolo 'Trattamento': per ora il nome completo del campione è usato come trattamento.",
+    trt_stale        = "Schema o nomi dei trattamenti cambiati: clicca di nuovo il pulsante qui sotto per aggiornare i passaggi successivi.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Trattamento rilevato",
     trt_col_replica  = "Replica",
@@ -449,8 +450,6 @@ TR &lt;- list(
     guide_why_body    = "When the treatment name is made up of several words joined by underscores (e.g. 100_PPM_UREA), the app has no way to tell at a glance where the name ends and where the pot and plant numbers begin: every underscore looks the same. By using the dot only to introduce the replicate numbers, the boundary between name and numbers stays recognisable, no matter how complex the treatment name is.",
     guide_why_ex1     = "100_PPM_UREA_1_2 → ambiguous: the last '_1' could be part of the name or the pot",
     guide_why_ex2     = "100_PPM_UREA.1.2 → clear: treatment 100_PPM_UREA, pot 1, plant 2",
-    guide_collapse    = "Collapse guide",
-    guide_expand      = "Show guide",
     status_waiting   = "Waiting",
     status_loaded    = "✓ File loaded",
     status_clean     = "✓ File cleaned",
@@ -472,13 +471,14 @@ TR &lt;- list(
     col_meta         = "columns selected",
     col_of           = "of",
     err_no_cols      = "Select at least one column before generating the cleaned file.",
+    err_no_params    = "Select at least one parameter before generating the chart.",
     step3            = "3 — Generate cleaned file",
     btn_clean        = "Clean",
     btn_dl_clean     = "Download cleaned CSV",
     csv_sep_lbl      = "CSV separator:",
     csv_sep_semicolon = "; semicolon",
     csv_sep_comma    = ", comma",
-    csv_sep_hint     = "Applies to every CSV you download. Excel in many European languages uses ';', English Excel uses ','.",
+    csv_sep_hint     = "Applies to every CSV you download. With ';' decimals use a comma (Excel in many European languages), with ',' a point (English Excel, R, Python).",
     summary          = "Summary",
     renamed_lbl      = "Automatically renamed columns:",
     stat_samples     = "samples",
@@ -495,13 +495,15 @@ TR &lt;- list(
     trt_scheme_3     = "Manual",
     trt_scheme_3_sub = "assign the role of each name part yourself",
     trt_manual_lbl   = "Assign a role to each part of the SampleId:",
-    trt_manual_hint  = "Based on the first sample in the file. Recognizes underscore, dot, and space as separators. Consecutive segments with the same 'Treatment' role are merged automatically.",
+    trt_manual_hint  = "Based on the first sample in the file. Recognizes underscore, dot, and space as separators. All parts with the 'Treatment' role are joined into a single name, even when they are not adjacent.",
     trt_manual_role_treatment = "Treatment",
     trt_manual_role_pot       = "Pot",
     trt_manual_role_plant     = "Plant",
     trt_manual_role_ignore    = "Ignore",
     trt_manual_mismatch = "Warning: some SampleIds have a different structure than the reference sample and were not parsed correctly (shown with the original name as treatment).",
     trt_scheme_mismatch = "Warning: some SampleIds do not match the selected scheme. The original name is used as treatment and the replicates are left empty.",
+    trt_manual_no_trt = "No part has the 'Treatment' role: for now the full sample name is used as treatment.",
+    trt_stale        = "Scheme or treatment names changed: click the button below again to update the following steps.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Detected treatment",
     trt_col_replica  = "Replicate",
@@ -608,8 +610,6 @@ TR &lt;- list(
     guide_why_body    = "Cuando el nombre del tratamiento está formado por varias palabras unidas con guiones bajos (p.ej. 100_PPM_UREA), la app no puede saber a simple vista dónde termina el nombre y dónde empiezan los números de maceta y planta: todos los guiones bajos son iguales. Usando el punto solo para introducir los números de réplica, el límite entre nombre y números siempre es reconocible.",
     guide_why_ex1     = "100_PPM_UREA_1_2 → ambiguo: el último '_1' podría ser parte del nombre o la maceta",
     guide_why_ex2     = "100_PPM_UREA.1.2 → claro: tratamiento 100_PPM_UREA, maceta 1, planta 2",
-    guide_collapse    = "Contraer guía",
-    guide_expand      = "Mostrar guía",
     status_waiting   = "Esperando",
     status_loaded    = "✓ Archivo cargado",
     status_clean     = "✓ Archivo limpio",
@@ -631,13 +631,14 @@ TR &lt;- list(
     col_meta         = "columnas seleccionadas",
     col_of           = "de",
     err_no_cols      = "Selecciona al menos una columna antes de generar el archivo limpio.",
+    err_no_params    = "Selecciona al menos un parámetro antes de generar el gráfico.",
     step3            = "3 — Generar archivo limpio",
     btn_clean        = "Limpiar",
     btn_dl_clean     = "Descargar CSV limpio",
     csv_sep_lbl      = "Separador de los archivos CSV:",
     csv_sep_semicolon = "; punto y coma",
     csv_sep_comma    = ", coma",
-    csv_sep_hint     = "Se aplica a todos los CSV descargados. Excel en español usa ';', Excel en inglés ','.",
+    csv_sep_hint     = "Se aplica a todos los CSV descargados. Con ';' los decimales usan coma (Excel en español), con ',' punto (Excel en inglés, R, Python).",
     summary          = "Resumen",
     renamed_lbl      = "Columnas renombradas automáticamente:",
     stat_samples     = "muestras",
@@ -654,13 +655,15 @@ TR &lt;- list(
     trt_scheme_3     = "Manual",
     trt_scheme_3_sub = "asigna tú mismo el rol de cada parte del nombre",
     trt_manual_lbl   = "Asigna un rol a cada parte del SampleId:",
-    trt_manual_hint  = "Basado en la primera muestra del archivo. Reconoce guión bajo, punto y espacio como separadores. Los segmentos consecutivos con el mismo rol 'Tratamiento' se fusionan automáticamente.",
+    trt_manual_hint  = "Basado en la primera muestra del archivo. Reconoce guión bajo, punto y espacio como separadores. Todas las partes con el rol 'Tratamiento' se unen en un único nombre, aunque no sean contiguas.",
     trt_manual_role_treatment = "Tratamiento",
     trt_manual_role_pot       = "Maceta",
     trt_manual_role_plant     = "Planta",
     trt_manual_role_ignore    = "Ignorar",
     trt_manual_mismatch = "Aviso: algunos SampleIds tienen una estructura diferente a la muestra de referencia y no se han interpretado correctamente (se muestra el nombre original como tratamiento).",
     trt_scheme_mismatch = "Aviso: algunos SampleIds no siguen el esquema elegido. Se usa el nombre original como tratamiento y las réplicas quedan vacías.",
+    trt_manual_no_trt = "Ninguna parte tiene el rol 'Tratamiento': por ahora se usa el nombre completo de la muestra como tratamiento.",
+    trt_stale        = "Esquema o nombres de los tratamientos cambiados: vuelve a pulsar el botón de abajo para actualizar los pasos siguientes.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Tratamiento detectado",
     trt_col_replica  = "Réplica",
@@ -767,8 +770,6 @@ TR &lt;- list(
     guide_why_body    = "Lorsque le nom du traitement est composé de plusieurs mots reliés par des underscores (ex. 100_PPM_UREA), l'application ne peut pas savoir d'emblée où le nom se termine et où commencent les numéros de pot et de plante : tous les underscores se ressemblent. En utilisant le point uniquement pour introduire les numéros de réplique, la frontière entre nom et chiffres reste reconnaissable.",
     guide_why_ex1     = "100_PPM_UREA_1_2 → ambigu : le dernier '_1' pourrait faire partie du nom ou être le pot",
     guide_why_ex2     = "100_PPM_UREA.1.2 → clair : traitement 100_PPM_UREA, pot 1, plante 2",
-    guide_collapse    = "Réduire le guide",
-    guide_expand      = "Afficher le guide",
     status_waiting   = "En attente",
     status_loaded    = "✓ Fichier chargé",
     status_clean     = "✓ Fichier nettoyé",
@@ -790,13 +791,14 @@ TR &lt;- list(
     col_meta         = "colonnes sélectionnées",
     col_of           = "sur",
     err_no_cols      = "Sélectionnez au moins une colonne avant de générer le fichier nettoyé.",
+    err_no_params    = "Sélectionnez au moins un paramètre avant de générer le graphique.",
     step3            = "3 — Générer le fichier nettoyé",
     btn_clean        = "Nettoyer",
     btn_dl_clean     = "Télécharger le CSV nettoyé",
     csv_sep_lbl      = "Séparateur des fichiers CSV :",
     csv_sep_semicolon = "; point-virgule",
     csv_sep_comma    = ", virgule",
-    csv_sep_hint     = "S'applique à tous les CSV téléchargés. Excel en français utilise ';', Excel en anglais ','.",
+    csv_sep_hint     = "S'applique à tous les CSV téléchargés. Avec ';' les décimales utilisent la virgule (Excel en français), avec ',' le point (Excel en anglais, R, Python).",
     summary          = "Récapitulatif",
     renamed_lbl      = "Colonnes renommées automatiquement :",
     stat_samples     = "échantillons",
@@ -813,13 +815,15 @@ TR &lt;- list(
     trt_scheme_3     = "Manuel",
     trt_scheme_3_sub = "assignez vous-même le rôle de chaque partie du nom",
     trt_manual_lbl   = "Assignez un rôle à chaque partie du SampleId :",
-    trt_manual_hint  = "Basé sur le premier échantillon du fichier. Reconnaît l'underscore, le point et l'espace comme séparateurs. Les segments consécutifs avec le même rôle 'Traitement' sont fusionnés automatiquement.",
+    trt_manual_hint  = "Basé sur le premier échantillon du fichier. Reconnaît l'underscore, le point et l'espace comme séparateurs. Toutes les parties avec le rôle 'Traitement' sont réunies en un seul nom, même si elles ne sont pas voisines.",
     trt_manual_role_treatment = "Traitement",
     trt_manual_role_pot       = "Pot",
     trt_manual_role_plant     = "Plante",
     trt_manual_role_ignore    = "Ignorer",
     trt_manual_mismatch = "Avertissement : certains SampleIds ont une structure différente de l'échantillon de référence et n'ont pas été interprétés correctement (le nom original est affiché comme traitement).",
     trt_scheme_mismatch = "Avertissement : certains SampleIds ne respectent pas le schéma choisi. Le nom original est utilisé comme traitement et les répliques restent vides.",
+    trt_manual_no_trt = "Aucune partie n'a le rôle 'Traitement' : pour l'instant, le nom complet de l'échantillon est utilisé comme traitement.",
+    trt_stale        = "Schéma ou noms des traitements modifiés : cliquez à nouveau sur le bouton ci-dessous pour mettre à jour les étapes suivantes.",
     trt_col_sample   = "SampleId",
     trt_col_detected = "Traitement détecté",
     trt_col_replica  = "Réplique",
@@ -1083,7 +1087,8 @@ split_sampleid_tokens &lt;- function(sample_id) {
 # Applica una mappatura di ruoli (uno per token, posizionale) a tutti i
 # sample_id, assumendo la stessa struttura del campione di riferimento usato
 # per generare i dropdown. Ruoli ammessi: "Treatment", "Pot", "Plant", "Ignore".
-# Segmenti "Treatment" consecutivi vengono uniti col separatore originale.
+# Tutti i segmenti "Treatment" vengono uniti, ciascuno col separatore che lo
+# precede nel nome. Senza segmenti "Treatment" il trattamento è il nome intero.
 apply_manual_scheme &lt;- function(sample_ids, roles) {
   n &lt;- length(sample_ids)
   treatment &lt;- character(n)
@@ -1109,10 +1114,30 @@ apply_manual_scheme &lt;- function(sample_ids, roles) {
         plant[i] &lt;- sp$tokens[j]
       }
     }
-    treatment[i] &lt;- paste(trt_parts, collapse = "")
+    treatment[i] &lt;- if (length(trt_parts)) paste(trt_parts, collapse = "") else sample_ids[i]
   }
 
   list(treatment = treatment, pot = pot, plant = plant, ok = ok)
+}
+
+# Ruoli predefiniti dello schema manuale: tutto Trattamento, l'ultima parte Pianta
+default_manual_roles &lt;- function(n) {
+  roles &lt;- rep("Treatment", n)
+  if (n &gt; 1) roles[n] &lt;- "Plant"
+  roles
+}
+
+# Trattamento e repliche di ogni campione secondo lo schema scelto:
+# 1 = Trattamento_Replica, 2 = Trattamento.Vaso.Pianta, 3 = manuale con i ruoli dati.
+# rep2 è NULL con lo schema 1; mismatch è TRUE per i nomi fuori schema.
+decode_samples &lt;- function(samples, n_levels, roles = NULL) {
+  if (n_levels == 3) {
+    r &lt;- apply_manual_scheme(samples, roles)
+    return(list(treatment = r$treatment, rep1 = r$pot, rep2 = r$plant, mismatch = !r$ok))
+  }
+  lv &lt;- extract_replicate_levels(samples, n_levels)
+  list(treatment = extract_treatment(samples, n_levels), rep1 = lv[[1]],
+       rep2 = if (n_levels &gt;= 2) lv[[2]], mismatch = is.na(lv[[1]]))
 }
 
 apply_rename &lt;- function(df) {
@@ -1123,9 +1148,11 @@ apply_rename &lt;- function(df) {
   df
 }
 
+# Colonne identificative: mai parametri del grafico, mai trasposte in formato long
+ID_COLS &lt;- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant", "source_file")
+
 pivot_long &lt;- function(df) {
-  id_cols    &lt;- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant", "source_file")
-  id_present &lt;- id_cols[id_cols %in% colnames(df)]
+  id_present &lt;- ID_COLS[ID_COLS %in% colnames(df)]
   param_cols &lt;- setdiff(colnames(df), id_present)
   if (!length(param_cols)) return(df)
   id_data   &lt;- df[, id_present, drop = FALSE]
@@ -1171,14 +1198,26 @@ has_pot_level &lt;- function(df) {
   "pot" %in% colnames(df) &amp;&amp; any(!is.na(df$pot) &amp; df$pot != "")
 }
 
+# Unità sperimentale di ogni riga. Il vaso è distinto anche per gruppo di
+# origine (attributo "unit_group": il trattamento riconosciuto dal nome del
+# campione), così il vaso 1 di A e il vaso 1 di B restano due unità anche se
+# hanno lo stesso trattamento personalizzato. Le righe senza vaso sono unità a sé.
+unit_key &lt;- function(df, trt_col = "treatment") {
+  n &lt;- nrow(df)
+  if (!has_pot_level(df)) return(paste0(".row", seq_len(n)))
+  pot &lt;- as.character(df$pot)
+  grp &lt;- attr(df, "unit_group")
+  if (length(grp) != n) grp &lt;- as.character(df[[trt_col]])
+  ifelse(is.na(pot) | pot == "", paste0(".row", seq_len(n)), paste(grp, pot, sep = "\r"))
+}
+
 collapse_to_unit &lt;- function(df, param, trt_col = "treatment") {
   vals &lt;- suppressWarnings(as.numeric(df[[param]]))
   trt  &lt;- as.character(df[[trt_col]])
   if (!has_pot_level(df)) {
     out &lt;- data.frame(trt = trt, v = vals, stringsAsFactors = FALSE)
   } else {
-    pot  &lt;- as.character(df$pot)
-    key  &lt;- ifelse(is.na(pot) | pot == "", paste0(".row", seq_along(pot)), pot)
+    key  &lt;- unit_key(df, trt_col)
     ok   &lt;- !is.na(vals) &amp; !is.na(trt)
     if (!any(ok)) return(NULL)
     out &lt;- aggregate(vals[ok], by = list(trt = trt[ok], unit = key[ok]), FUN = mean)
@@ -1289,10 +1328,7 @@ qc_check &lt;- function(df, params, trt_col = "treatment") {
 # Unità sperimentali per trattamento (vasi, se presenti), come nel grafico
 qc_balance &lt;- function(df, trt_col = "treatment", trt_order = NULL) {
   if (!nrow(df) || !trt_col %in% colnames(df)) return(NULL)
-  key &lt;- if (has_pot_level(df)) {
-    pot &lt;- as.character(df$pot)
-    ifelse(is.na(pot) | pot == "", paste0(".row", seq_along(pot)), pot)
-  } else as.character(seq_len(nrow(df)))
+  key  &lt;- unit_key(df, trt_col)
   trts &lt;- order_treatments(df[[trt_col]], trt_order)
   n &lt;- vapply(trts, function(tr) length(unique(key[df[[trt_col]] == tr])), integer(1))
   data.frame(treatment = trts, n = unname(n), stringsAsFactors = FALSE)
@@ -1602,18 +1638,24 @@ render_chart_file &lt;- function(spec, path, device = "png", err_msg = "Export f
 
 # ── Parametri numerici disponibili per il grafico (dati wide) ────────────────
 get_available_chart_params &lt;- function(df) {
-  excl &lt;- c("SampleId", "datetime", "treatment", "replicate", "pot", "plant", "source_file")
-  cand &lt;- setdiff(colnames(df), excl)
+  cand &lt;- setdiff(colnames(df), ID_COLS)
   cand[vapply(cand, function(c) {
     !all(is.na(suppressWarnings(as.numeric(df[[c]]))))
   }, logical(1))]
 }
 
-df_to_csv_string &lt;- function(df, sep = ";") {
+# Con ";" i numeri usano la virgola decimale, come si aspetta Excel in italiano,
+# spagnolo o francese (con il punto leggerebbe 104.750 come 104750). Gli
+# identificativi (SampleId, trattamento, vaso, ...) restano come sono.
+df_to_csv_string &lt;- function(df, sep = ";", dec = if (sep == ";") "," else ".") {
   # v1.1: virgolette (stile RFC 4180) solo sui campi che contengono il
   # separatore, virgolette o a capo, così un nome come "N;P" non sposta le colonne
-  df[] &lt;- lapply(df, function(x) {
-    x &lt;- as.character(x)
+  df[] &lt;- lapply(seq_along(df), function(j) {
+    x &lt;- as.character(df[[j]])
+    if (dec != "." &amp;&amp; !names(df)[j] %in% c(ID_COLS, "parameter")) {
+      num &lt;- !is.na(x) &amp; is_num_like(x)
+      x[num] &lt;- sub(".", dec, x[num], fixed = TRUE)
+    }
     need &lt;- !is.na(x) &amp; grepl(paste0("[", sep, "\"\n]"), x)
     x[need] &lt;- paste0('"', gsub('"', '""', x[need], fixed = TRUE), '"')
     x
@@ -1622,6 +1664,16 @@ df_to_csv_string &lt;- function(df, sep = ";") {
   write.table(df, con, sep = sep, row.names = FALSE, quote = FALSE, na = "")
   close(con)
   paste(out, collapse = "\n")
+}
+
+# Selezione da mostrare quando un pannello viene ridisegnato (es. cambio lingua):
+# NULL = predefinita, character(0) = nessuna, altrimenti quella dell'utente
+# (se nessuno dei suoi elementi esiste più, torna la predefinita)
+restore_selection &lt;- function(prev, available, default) {
+  if (is.null(prev)) default
+  else if (!length(prev)) character(0)
+  else if (any(prev %in% available)) prev
+  else default
 }
 
 # ── UI ───────────────────────────────────────────────────────────────────────
@@ -1643,7 +1695,6 @@ ui &lt;- page_fluid(
     @media (prefers-color-scheme: dark) {
       html, body { background: #141A13 !important; color: #D8E8D5 !important; }
     }
-    h1.title { display: none !important; }
     .wr-card { background: #fff; border: 1px solid #DDE5DB; border-radius: 10px; padding: 1.8rem 2.2rem; margin-bottom: 1.4rem; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
     .app-title    { font-size: 1.75rem; font-weight: 800; color: #1A1F1A; margin-bottom: .15rem; letter-spacing: -.4px; }
     .app-subtitle { font-size: 1.05rem; color: #5A6B58; margin-bottom: 0; }
@@ -1651,7 +1702,6 @@ ui &lt;- page_fluid(
     .badge-ok    { background: #D4EDDA; color: #1A5C29; }
     .badge-error { background: #FEE2E2; color: #991B1B; }
     .status-badge { display: inline-block; font-size: .92rem; font-weight: 600; padding: .28em .85em; border-radius: 999px; min-width: 7rem; text-align: center; white-space: nowrap; }
-    .shiny-html-output:has(.status-badge) { display: inline-block; flex-shrink: 0; }
     .lang-switcher { display: inline-flex; align-items: center; border: 1.5px solid #C5D4C2; border-radius: 6px; overflow: hidden; font-size: .82rem; font-weight: 700; }
     .lang-btn { padding: .32rem .75rem; cursor: pointer; background: #fff; color: #5A6B58; border: none; border-right: 1px solid #C5D4C2; transition: all .12s; user-select: none; }
     /* scheme selector */
@@ -1828,7 +1878,7 @@ ui &lt;- page_fluid(
     .trt-order-item:first-child .trt-move-left,
     .trt-order-item:last-child  .trt-move-right { visibility: hidden; }
     /* ── dark mode ─────────────────────────────────────────────────────────── */
-    body.dark, body.dark html { background: #141A13 !important; color: #D8E8D5 !important; }
+    body.dark { background: #141A13 !important; color: #D8E8D5 !important; }
     body.dark .wr-card { background: #1E261D; border-color: #334430; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
     body.dark .app-title { color: #E8F4E5; }
     body.dark .app-subtitle { color: #7A9975; }
@@ -2034,14 +2084,22 @@ ui &lt;- page_fluid(
       el.className = 'status-badge ' + msg.cls;
     });
 
-    Shiny.addCustomMessageHandler('downloadCSV', function(msg) {
-      var blob = new Blob([msg.content], {type: 'text/csv;charset=utf-8;'});
+    // Tutti i download passano da un Blob: niente limiti di lunghezza dei data: URI
+    function saveBlob(blob, filename) {
+      var url = URL.createObjectURL(blob);
       var link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = msg.filename;
+      link.href = url;
+      link.download = filename;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      // libera la memoria più tardi: alcuni browser avviano il download con ritardo
+      setTimeout(function() { URL.revokeObjectURL(url); }, 40000);
+    }
+
+    // Il BOM UTF-8 fa leggere a Excel gli accenti dei nomi (es. Prè_1)
+    Shiny.addCustomMessageHandler('downloadCSV', function(msg) {
+      saveBlob(new Blob(['\\uFEFF' + msg.content], {type: 'text/csv;charset=utf-8;'}), msg.filename);
     });
 
     Shiny.addCustomMessageHandler('updateColMeta', function(msg) {
@@ -2060,7 +2118,6 @@ ui &lt;- page_fluid(
 
     function updateMeta() {
       var active = document.querySelectorAll('.col-toggle.active').length;
-      var total  = document.querySelectorAll('.col-toggle').length;
       var sel = [];
       document.querySelectorAll('.col-toggle.active').forEach(function(t) { sel.push(t.getAttribute('data-col')); });
       Shiny.setInputValue('selected_cols',    sel,    {priority: 'event'});
@@ -2110,27 +2167,40 @@ ui &lt;- page_fluid(
       Shiny.setInputValue('trt_order', order, {priority: 'event'});
     }
 
-    function toggleChartParam(el) {
-      el.classList.toggle('active');
-      el.classList.toggle('excluded');
+    // Come per le colonne, il conteggio distingue 'nessun parametro' (l'array
+    // vuoto arriva a Shiny come NULL) dalla selezione non ancora inviata.
+    function sendChartParams() {
+      if (!document.querySelector('.chart-param-toggle')) return;
       var sel = [];
       document.querySelectorAll('.chart-param-toggle.active').forEach(function(t) {
         sel.push(t.getAttribute('data-param'));
       });
       Shiny.setInputValue('chart_params', sel, {priority: 'event'});
+      Shiny.setInputValue('chart_param_count', sel.length, {priority: 'event'});
+    }
+
+    function toggleChartParam(el) {
+      el.classList.toggle('active');
+      el.classList.toggle('excluded');
+      sendChartParams();
+    }
+
+    // Trattamento personalizzato: invia subito il valore e segnala la modifica,
+    // così i passaggi successivi vanno rigenerati
+    function setTrtName(el) {
+      Shiny.setInputValue(el.id, el.value, {priority: 'event'});
+      Shiny.setInputValue('trt_edit', Date.now(), {priority: 'event'});
     }
 
     Shiny.addCustomMessageHandler('downloadFile', function(msg) {
-      var link = document.createElement('a');
-      link.href = 'data:' + msg.mime + ';base64,' + msg.data;
-      link.download = msg.filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      var bin = atob(msg.data), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i &lt; bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      saveBlob(new Blob([bytes], {type: msg.mime}), msg.filename);
     });
 
     $(document).on('shiny:value', function(e) {
       if (e.name === 'col_selector_panel') setTimeout(updateMeta, 50);
+      if (e.name === 'chart_panel') setTimeout(sendChartParams, 50);
     });
   ")),
 
@@ -2181,12 +2251,27 @@ server &lt;- function(input, output, session) {
     upload_n  = 0L,   # contatore upload: rende univoci gli ID dei campi trattamento
     excluded  = integer(),  # righe escluse al controllo qualità (posizione nei dati)
     qc_version = 0L,  # ridisegna la tabella QC dopo le azioni di gruppo
-    sel_cols  = NULL  # ultima selezione colonne, conservata ai re-render
+    # Selezioni conservate ai re-render: NULL = predefinita, character(0) = nessuna
+    sel_cols  = NULL,   # colonne (passaggio 2)
+    chart_sel = NULL,   # parametri del grafico (passaggio 8)
+    file_label = NULL,  # nome del file caricato, rimesso nel campo dopo un cambio di lingua
+    trt_stale = FALSE   # schema o nomi cambiati dopo l'ultimo "Aggiungi colonna trattamento"
   )
 
   # Schema del nome campione: lo sceglie l'utente, o i dati di esempio
   scheme &lt;- reactiveVal(1)
   observeEvent(input$sampleid_scheme, { scheme(input$sampleid_scheme) }, priority = 10)
+
+  # Schema, ruoli o nomi personalizzati cambiati dopo aver aggiunto i trattamenti:
+  # i passaggi successivi non corrispondono più e vanno rigenerati
+  invalidate_trt &lt;- function() {
+    if (is.null(rv$df_trt)) return(invisible())
+    rv$df_trt &lt;- rv$df_final &lt;- rv$chart_png_b64 &lt;- rv$error &lt;- NULL
+    rv$trt_stale &lt;- TRUE
+  }
+  observeEvent(scheme(), invalidate_trt(), ignoreInit = TRUE)
+  observeEvent(input$manual_roles, invalidate_trt())
+  observeEvent(input$trt_edit, invalidate_trt())
 
   lang &lt;- reactive({ if (is.null(input$ui_lang)) "en" else input$ui_lang })
   t    &lt;- reactive({ TR[[lang()]] })
@@ -2252,7 +2337,7 @@ server &lt;- function(input, output, session) {
       " · ",
       tags$span(style = "color:#9CA3AF; font-size:.88rem;", "v.1.3"),
       cr$bug,
-      tags$a(href = "https://github.com/Stramon1um", target = "_blank",
+      tags$a(href = "https://github.com/Stramon1um/CleanRhizo/issues", target = "_blank",
              style = "color:#3A6B35; font-weight:600; text-decoration:underline;", "GitHub"),
       cr$or,
       tags$a(href = "mailto:mauro.maver@univr.it",
@@ -2264,10 +2349,14 @@ server &lt;- function(input, output, session) {
   # ── Step 1 ────────────────────────────────────────────────────────────────
   output$step1_panel &lt;- renderUI({
     tx &lt;- t()
+    file_in &lt;- fileInput("file_in", label = NULL, accept = c(".txt", "text/plain"), multiple = TRUE,
+                         placeholder = tx$file_placeholder, buttonLabel = tx$file_btn)
+    # Il cambio di lingua ricrea il campo: rimette il nome del file già caricato
+    label &lt;- isolate(rv$file_label)
+    if (!is.null(label)) file_in &lt;- htmltools::tagQuery(file_in)$find("input.form-control")$addAttrs(value = label)$allTags()
     div(class = "wr-card",
       p(class = "section-label", tx$step1),
-      fileInput("file_in", label = NULL, accept = c(".txt", "text/plain"), multiple = TRUE,
-                placeholder = tx$file_placeholder, buttonLabel = tx$file_btn),
+      file_in,
       actionLink("example_btn", tx$example_btn, icon = icon("seedling")),
       uiOutput("file_info_chip")
     )
@@ -2277,9 +2366,11 @@ server &lt;- function(input, output, session) {
   load_data &lt;- function(paths, names, is_example = FALSE) {
     rv$df_raw &lt;- rv$df_clean &lt;- rv$df_trt &lt;- rv$df_final &lt;- rv$error &lt;- rv$chart_png_b64 &lt;- NULL
     rv$upload_n &lt;- rv$upload_n + 1L
-    rv$sel_cols &lt;- NULL
+    rv$sel_cols &lt;- rv$chart_sel &lt;- NULL
     rv$excluded &lt;- integer()
     rv$is_example &lt;- is_example
+    rv$trt_stale &lt;- FALSE
+    rv$file_label &lt;- if (!is_example) paste(names, collapse = ", ")
     tryCatch({
       rv$df_raw    &lt;- read_winrhizo_files(paths, names)
       base         &lt;- sub("\\.[^.]+$", "", names[1])
@@ -2288,6 +2379,8 @@ server &lt;- function(input, output, session) {
   }
 
   observeEvent(input$file_in, {
+    # lo schema dei dati di esempio non vale per i file dell'utente
+    scheme(if (is.null(input$sampleid_scheme)) 1 else input$sampleid_scheme)
     load_data(input$file_in$datapath, input$file_in$name)
   })
 
@@ -2322,8 +2415,7 @@ server &lt;- function(input, output, session) {
     tx       &lt;- t()
     all_cols &lt;- colnames(rv$df_raw)
     # v1.1: al re-render (es. cambio lingua) mantiene la selezione dell'utente
-    prev_sel   &lt;- isolate(rv$sel_cols)
-    active_set &lt;- if (!is.null(prev_sel) &amp;&amp; any(prev_sel %in% all_cols)) prev_sel else DEFAULT_KEEP
+    active_set &lt;- restore_selection(isolate(rv$sel_cols), all_cols, DEFAULT_KEEP)
     n_active &lt;- sum(all_cols %in% active_set)
     pills &lt;- lapply(all_cols, function(col) {
       is_active &lt;- col %in% active_set
@@ -2353,8 +2445,9 @@ server &lt;- function(input, output, session) {
       list(text = paste(active, t()$col_of, ncol(rv$df_raw), t()$col_meta)))
   })
 
-  observeEvent(input$selected_cols, { rv$sel_cols &lt;- input$selected_cols },
-               ignoreNULL = FALSE)
+  observeEvent(list(input$selected_cols, input$active_col_count), {
+    rv$sel_cols &lt;- if (isTRUE(input$active_col_count == 0)) character(0) else input$selected_cols
+  }, ignoreInit = TRUE)
 
   # ── Step 3 ────────────────────────────────────────────────────────────────
   output$step3_panel &lt;- renderUI({
@@ -2385,6 +2478,7 @@ server &lt;- function(input, output, session) {
   observeEvent(input$clean_btn, {
     req(rv$df_raw)
     rv$df_clean &lt;- rv$df_trt &lt;- rv$df_final &lt;- rv$error &lt;- rv$chart_png_b64 &lt;- NULL
+    rv$trt_stale &lt;- FALSE
     # "Deseleziona tutte": Shiny riceve l'array vuoto come NULL, quindi solo il
     # conteggio distingue questa scelta dalla selezione non ancora inizializzata.
     if (isTRUE(input$active_col_count == 0)) {
@@ -2448,137 +2542,79 @@ server &lt;- function(input, output, session) {
     striped = FALSE, hover = TRUE, bordered = FALSE, spacing = "xs", na = "")
 
   # ── Step 4 ────────────────────────────────────────────────────────────────
+  # Ruoli dello schema manuale: quelli scelti, o i predefiniti se non validi
+  # per il primo campione (es. dopo aver caricato un altro file)
+  manual_roles_for &lt;- function(samples) {
+    n     &lt;- length(split_sampleid_tokens(samples[1])$tokens)
+    roles &lt;- input$manual_roles
+    if (is.null(roles) || length(roles) != n) default_manual_roles(n) else roles
+  }
+
   output$treatment_panel &lt;- renderUI({
     req(rv$df_clean)
     tx       &lt;- t()
-    sid_col  &lt;- if ("SampleId" %in% colnames(rv$df_clean)) "SampleId" else colnames(rv$df_clean)[1]
-    samples  &lt;- rv$df_clean[[sid_col]]
+    samples  &lt;- rv$df_clean[[sample_id_col(rv$df_clean)]]
     up_n     &lt;- isolate(rv$upload_n)
-
     n_levels &lt;- scheme()
+    roles    &lt;- if (n_levels == 3) manual_roles_for(samples)
+    dec      &lt;- decode_samples(samples, n_levels, roles)
 
     manual_panel &lt;- NULL
-    manual_warning &lt;- NULL
-
     if (n_levels == 3) {
-      # ── Schema manuale: dropdown per ogni token del primo SampleId ────────
-      ref_sample &lt;- samples[1]
-      sp &lt;- split_sampleid_tokens(ref_sample)
-
-      roles &lt;- input$manual_roles
-      if (is.null(roles) || length(roles) != length(sp$tokens)) {
-        # default: tutto Treatment tranne l'ultimo (Plant)
-        roles &lt;- rep("Treatment", length(sp$tokens))
-        if (length(roles) &gt; 1) roles[length(roles)] &lt;- "Plant"
-      }
-
+      # ── Schema manuale: dropdown per ogni parte del primo SampleId ─────────
+      sp &lt;- split_sampleid_tokens(samples[1])
+      role_lbl &lt;- c(Treatment = tx$trt_manual_role_treatment, Pot = tx$trt_manual_role_pot,
+                    Plant = tx$trt_manual_role_plant, Ignore = tx$trt_manual_role_ignore)
       seg_blocks &lt;- list()
       for (j in seq_along(sp$tokens)) {
-        sel_id &lt;- paste0("segrole_", j)
-        role_cls &lt;- switch(roles[j],
-          Treatment = "role-treatment", Pot = "role-pot",
-          Plant = "role-plant", "")
+        role_cls &lt;- switch(roles[j], Treatment = "role-treatment", Pot = "role-pot",
+                           Plant = "role-plant", "")
         seg_blocks[[length(seg_blocks) + 1]] &lt;- div(class = "segment-block",
           div(class = "segment-token", sp$tokens[j]),
-          tags$select(id = sel_id, class = paste("segment-role-select", role_cls),
+          tags$select(id = paste0("segrole_", j), class = paste("segment-role-select", role_cls),
                       onchange = "updateSegmentRole(this);",
-            tags$option(value = "Treatment", selected = if (roles[j] == "Treatment") "selected", tx$trt_manual_role_treatment),
-            tags$option(value = "Pot",       selected = if (roles[j] == "Pot")       "selected", tx$trt_manual_role_pot),
-            tags$option(value = "Plant",     selected = if (roles[j] == "Plant")     "selected", tx$trt_manual_role_plant),
-            tags$option(value = "Ignore",    selected = if (roles[j] == "Ignore")    "selected", tx$trt_manual_role_ignore)
+            lapply(names(role_lbl), function(r)
+              tags$option(value = r, selected = if (roles[j] == r) "selected", role_lbl[[r]]))
           )
         )
         if (j &lt; length(sp$tokens)) {
           seg_blocks[[length(seg_blocks) + 1]] &lt;- div(class = "segment-sep", sp$seps[j])
         }
       }
-
       manual_panel &lt;- div(
         p(style = "font-size:.9rem; color:#5A6B58; margin-bottom:.4rem; font-weight:600;", tx$trt_manual_lbl),
         p(style = "font-size:.86rem; color:#9CA3AF; margin-bottom:.8rem;", tx$trt_manual_hint),
         div(class = "segment-row", seg_blocks)
       )
-
-      result &lt;- apply_manual_scheme(samples, roles)
-      detected &lt;- result$treatment
-      rep1 &lt;- result$pot
-      rep2 &lt;- result$plant
-      rep1[is.na(rep1)] &lt;- ""   # celle vuote in tabella
-      rep2[is.na(rep2)] &lt;- ""
-
-      if (any(!result$ok)) {
-        manual_warning &lt;- div(class = "manual-warning",
-          icon("triangle-exclamation"), " ", tx$trt_manual_mismatch)
-      }
-
-      tbl_header &lt;- tags$thead(tags$tr(
-        tags$th(tx$trt_col_sample), tags$th(tx$trt_col_detected),
-        tags$th(tx$trt_col_vaso), tags$th(tx$trt_col_pianta), tags$th(tx$trt_col_custom)
-      ))
-      tbl_rows &lt;- lapply(seq_along(samples), function(i) {
-        sid    &lt;- samples[i]; det &lt;- detected[i]
-        inp_id &lt;- paste0("trt_", up_n, "_", i)
-        tags$tr(
-          tags$td(tags$code(sid)),
-          tags$td(class = "trt-detected", det),
-          tags$td(style = "text-align:center; font-weight:600; color:#5A6B58;", rep1[i]),
-          tags$td(style = "text-align:center; font-weight:600; color:#5A6B58;", rep2[i]),
-          tags$td(tags$input(type = "text", id = inp_id, class = "trt-input",
-            value = isolate(input[[inp_id]]),
-            placeholder = det,
-            oninput = paste0("Shiny.setInputValue('", inp_id, "', this.value, {priority:'event'})")))
-        )
-      })
-
-    } else {
-      detected   &lt;- extract_treatment(samples, n_levels)
-      rep_levels &lt;- extract_replicate_levels(samples, n_levels)
-
-      if (anyNA(rep_levels[[1]])) {
-        manual_warning &lt;- div(class = "manual-warning",
-          icon("triangle-exclamation"), " ", tx$trt_scheme_mismatch)
-      }
-      rep_levels &lt;- lapply(rep_levels, function(x) { x[is.na(x)] &lt;- ""; x })  # celle vuote in tabella
-
-      if (n_levels == 1) {
-        tbl_header &lt;- tags$thead(tags$tr(
-          tags$th(tx$trt_col_sample), tags$th(tx$trt_col_detected),
-          tags$th(tx$trt_col_replica), tags$th(tx$trt_col_custom)
-        ))
-        tbl_rows &lt;- lapply(seq_along(samples), function(i) {
-          sid    &lt;- samples[i]; det &lt;- detected[i]
-          inp_id &lt;- paste0("trt_", up_n, "_", i)
-          tags$tr(
-            tags$td(tags$code(sid)),
-            tags$td(class = "trt-detected", det),
-            tags$td(style = "text-align:center; font-weight:600; color:#5A6B58;", rep_levels[[1]][i]),
-            tags$td(tags$input(type = "text", id = inp_id, class = "trt-input",
-            value = isolate(input[[inp_id]]),
-              placeholder = det,
-              oninput = paste0("Shiny.setInputValue('", inp_id, "', this.value, {priority:'event'})")))
-          )
-        })
-      } else {
-        tbl_header &lt;- tags$thead(tags$tr(
-          tags$th(tx$trt_col_sample), tags$th(tx$trt_col_detected),
-          tags$th(tx$trt_col_vaso), tags$th(tx$trt_col_pianta), tags$th(tx$trt_col_custom)
-        ))
-        tbl_rows &lt;- lapply(seq_along(samples), function(i) {
-          sid    &lt;- samples[i]; det &lt;- detected[i]
-          inp_id &lt;- paste0("trt_", up_n, "_", i)
-          tags$tr(
-            tags$td(tags$code(sid)),
-            tags$td(class = "trt-detected", det),
-            tags$td(style = "text-align:center; font-weight:600; color:#5A6B58;", rep_levels[[1]][i]),
-            tags$td(style = "text-align:center; font-weight:600; color:#5A6B58;", rep_levels[[2]][i]),
-            tags$td(tags$input(type = "text", id = inp_id, class = "trt-input",
-            value = isolate(input[[inp_id]]),
-              placeholder = det,
-              oninput = paste0("Shiny.setInputValue('", inp_id, "', this.value, {priority:'event'})")))
-          )
-        })
-      }
     }
+
+    msgs &lt;- c(
+      if (n_levels == 3 &amp;&amp; !any(roles == "Treatment")) tx$trt_manual_no_trt,
+      if (any(dec$mismatch)) if (n_levels == 3) tx$trt_manual_mismatch else tx$trt_scheme_mismatch
+    )
+    warning_ui &lt;- lapply(msgs, function(w)
+      div(class = "manual-warning", icon("triangle-exclamation"), " ", w))
+
+    # Colonne delle repliche: una con lo schema 1, vaso e pianta con gli altri
+    blank    &lt;- function(x) { x[is.na(x)] &lt;- ""; x }   # celle vuote in tabella
+    rep_cols &lt;- if (n_levels == 1) list(blank(dec$rep1)) else list(blank(dec$rep1), blank(dec$rep2))
+    rep_hdrs &lt;- if (n_levels == 1) tx$trt_col_replica else c(tx$trt_col_vaso, tx$trt_col_pianta)
+    rep_css  &lt;- "text-align:center; font-weight:600; color:#5A6B58;"
+    tbl_header &lt;- tags$thead(tags$tr(
+      tags$th(tx$trt_col_sample), tags$th(tx$trt_col_detected),
+      lapply(rep_hdrs, tags$th), tags$th(tx$trt_col_custom)
+    ))
+    tbl_rows &lt;- lapply(seq_along(samples), function(i) {
+      inp_id &lt;- paste0("trt_", up_n, "_", i)
+      tags$tr(
+        tags$td(tags$code(samples[i])),
+        tags$td(class = "trt-detected", dec$treatment[i]),
+        lapply(rep_cols, function(v) tags$td(style = rep_css, v[i])),
+        tags$td(tags$input(type = "text", id = inp_id, class = "trt-input",
+                           value = isolate(input[[inp_id]]), placeholder = dec$treatment[i],
+                           oninput = "setTrtName(this);"))
+      )
+    })
 
     div(class = "wr-card",
       p(class = "section-label", tx$step4),
@@ -2604,12 +2640,13 @@ server &lt;- function(input, output, session) {
       ),
 
       manual_panel,
-      manual_warning,
+      warning_ui,
 
       div(style = "overflow-x:auto;",
         tags$table(class = "trt-table", tbl_header, tags$tbody(tbl_rows))
       ),
       hr(class = "section-divider"),
+      uiOutput("trt_stale_ui"),
       div(style = "display:flex; gap:.8rem; align-items:center; flex-wrap:wrap;",
         actionButton("trt_btn", tx$btn_trt, icon = icon("tags")),
         div(class = "dl-wrap", uiOutput("dl_trt_ui"))
@@ -2618,54 +2655,44 @@ server &lt;- function(input, output, session) {
     )
   })
 
+  # Output a parte: mostrarlo non ricrea la tabella mentre si scrive un nome
+  output$trt_stale_ui &lt;- renderUI({
+    req(rv$trt_stale)
+    div(class = "manual-warning", icon("triangle-exclamation"), " ", t()$trt_stale)
+  })
+
   observeEvent(input$trt_btn, {
     req(rv$df_clean)
     rv$df_trt &lt;- rv$df_final &lt;- rv$error &lt;- rv$chart_png_b64 &lt;- NULL
     tryCatch({
       df       &lt;- rv$df_clean
-      sid_col  &lt;- if ("SampleId" %in% colnames(df)) "SampleId" else colnames(df)[1]
+      sid_col  &lt;- sample_id_col(df)
       samples  &lt;- df[[sid_col]]
       n_levels &lt;- scheme()
+      dec      &lt;- decode_samples(samples, n_levels, if (n_levels == 3) manual_roles_for(samples))
 
-      if (n_levels == 3) {
-        ref_sample &lt;- samples[1]
-        sp    &lt;- split_sampleid_tokens(ref_sample)
-        roles &lt;- input$manual_roles
-        if (is.null(roles) || length(roles) != length(sp$tokens)) {
-          roles &lt;- rep("Treatment", length(sp$tokens))
-          if (length(roles) &gt; 1) roles[length(roles)] &lt;- "Plant"
-        }
-        result   &lt;- apply_manual_scheme(samples, roles)
-        detected &lt;- result$treatment
-        rep1     &lt;- result$pot
-        rep2     &lt;- result$plant
-      } else {
-        detected &lt;- extract_treatment(samples, n_levels)
-        rep_levels &lt;- extract_replicate_levels(samples, n_levels)
-        rep1 &lt;- rep_levels[[1]]
-        rep2 &lt;- if (n_levels &gt;= 2) rep_levels[[2]] else NULL
-      }
-
-      trt_vals &lt;- vapply(seq_along(samples), function(i) {
-        inp_id &lt;- paste0("trt_", rv$upload_n, "_", i)
-        val    &lt;- input[[inp_id]]
-        if (is.null(val) || trimws(val) == "") detected[i] else trimws(val)
+      df$treatment &lt;- vapply(seq_along(samples), function(i) {
+        val &lt;- input[[paste0("trt_", rv$upload_n, "_", i)]]
+        if (is.null(val) || trimws(val) == "") dec$treatment[i] else trimws(val)
       }, character(1))
 
-      df$treatment &lt;- trt_vals
-
       if (n_levels == 1) {
-        df$replicate &lt;- rep1
+        df$replicate &lt;- dec$rep1
         new_cols     &lt;- c("treatment", "replicate")
       } else {
-        df$pot   &lt;- rep1   # vaso / replica biologica
-        df$plant &lt;- rep2   # pianta / replica tecnica
+        df$pot   &lt;- dec$rep1   # vaso / replica biologica
+        df$plant &lt;- dec$rep2   # pianta / replica tecnica
         new_cols &lt;- c("treatment", "pot", "plant")
       }
 
-      sid_pos  &lt;- which(colnames(df) == sid_col)
-      rest     &lt;- setdiff(colnames(df), c(colnames(df)[seq_len(sid_pos)], new_cols))
-      rv$df_trt &lt;- df[, c(colnames(df)[seq_len(sid_pos)], new_cols, rest), drop = FALSE]
+      sid_pos &lt;- which(colnames(df) == sid_col)
+      rest    &lt;- setdiff(colnames(df), c(colnames(df)[seq_len(sid_pos)], new_cols))
+      out     &lt;- df[, c(colnames(df)[seq_len(sid_pos)], new_cols, rest), drop = FALSE]
+      # Gruppo di origine di ogni campione: tiene distinti i vasi con lo stesso
+      # numero quando trattamenti diversi ricevono lo stesso nome personalizzato
+      attr(out, "unit_group") &lt;- dec$treatment
+      rv$df_trt    &lt;- out
+      rv$trt_stale &lt;- FALSE
     }, error = function(e) rv$error &lt;- conditionMessage(e))
   })
 
@@ -2698,9 +2725,10 @@ server &lt;- function(input, output, session) {
   # mentre si escludono; le esclusioni valgono per i passaggi 6-8.
   kept_df &lt;- reactive({
     req(rv$df_trt)
-    ex &lt;- rv$excluded[rv$excluded &lt;= nrow(rv$df_trt)]
-    out &lt;- if (length(ex)) rv$df_trt[-ex, , drop = FALSE] else rv$df_trt
+    keep &lt;- setdiff(seq_len(nrow(rv$df_trt)), rv$excluded)
+    out  &lt;- rv$df_trt[keep, , drop = FALSE]
     rownames(out) &lt;- NULL
+    attr(out, "unit_group") &lt;- attr(rv$df_trt, "unit_group")[keep]
     out
   })
 
@@ -2713,7 +2741,7 @@ server &lt;- function(input, output, session) {
   # Dopo ogni modifica il file finale e il grafico vanno rigenerati
   set_excluded &lt;- function(rows) {
     rv$excluded &lt;- sort(unique(as.integer(rows)))
-    rv$df_final &lt;- rv$chart_png_b64 &lt;- NULL
+    rv$df_final &lt;- rv$chart_png_b64 &lt;- rv$error &lt;- NULL
   }
 
   observeEvent(input$qc_toggle, {
@@ -2941,8 +2969,6 @@ server &lt;- function(input, output, session) {
     req(rv$df_final)
     tx &lt;- t()
 
-    if (!"treatment" %in% colnames(rv$df_final)) return(NULL)
-
     # parametri = colonne numeriche, escluse id/treatment/replicate
     avail_params &lt;- get_available_chart_params(kept_df())
 
@@ -2951,9 +2977,8 @@ server &lt;- function(input, output, session) {
                   p(style = "font-size:.92rem; color:#9CA3AF;", tx$chart_no_params)))
     }
 
-    # v1.1: mantiene la selezione dei parametri ai re-render
-    prev_par &lt;- isolate(input$chart_params)
-    act_par  &lt;- if (!is.null(prev_par) &amp;&amp; any(prev_par %in% avail_params)) prev_par else avail_params
+    # v1.1: mantiene la selezione dei parametri ai re-render, anche se vuota
+    act_par &lt;- restore_selection(isolate(rv$chart_sel), avail_params, avail_params)
     pills &lt;- lapply(avail_params, function(p) {
       tags$span(class = paste("chart-param-toggle", if (p %in% act_par) "active" else "excluded"),
                 `data-param` = p,
@@ -3043,12 +3068,20 @@ server &lt;- function(input, output, session) {
     )
   })
 
+  observeEvent(list(input$chart_params, input$chart_param_count), {
+    rv$chart_sel &lt;- if (isTRUE(input$chart_param_count == 0)) character(0) else input$chart_params
+  }, ignoreInit = TRUE)
+
   observeEvent(input$chart_btn, {
     req(rv$df_final)
     rv$chart_png_b64 &lt;- rv$error &lt;- NULL
+    if (identical(rv$chart_sel, character(0))) {
+      rv$error &lt;- t()$err_no_params
+      return()
+    }
 
     avail_params &lt;- get_available_chart_params(kept_df())
-    sel_params   &lt;- avail_params[avail_params %in% input$chart_params]
+    sel_params   &lt;- avail_params[avail_params %in% rv$chart_sel]
     if (!length(sel_params)) sel_params &lt;- avail_params
     if (!length(sel_params)) return(NULL)
 

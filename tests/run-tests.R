@@ -298,6 +298,29 @@ test("tabella: a livello di vaso, come il grafico", {
   x <- summary_table(wide, "L")
   x$n == 2 && x$mean == 4 && x$se == 2 && x$sd == sd(c(2, 6))
 })
+test("vasi con lo stesso numero da trattamenti uniti con un nome: restano unità distinte", {
+  d <- data.frame(treatment = "X", pot = "1", L = c("1", "2", "10", "20"), stringsAsFactors = FALSE)
+  attr(d, "unit_group") <- c("A", "A", "B", "B")
+  s <- summary_table(d, "L")
+  d0 <- d; attr(d0, "unit_group") <- NULL   # senza gruppo: il vaso si riconosce dal solo numero
+  s$n == 2 && s$mean == 8.25 && qc_balance(d)$n == 2 && summary_table(d0, "L")$n == 1
+})
+test("vasi nel flusso completo: due trattamenti rinominati uguali tengono i loro vasi", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(clean_btn = 1)
+    ids <- paste0("trt_", rv$upload_n, "_", 13:24)   # 100_PPM_NH4 e 100_PPM_NO3
+    do.call(session$setInputs, setNames(as.list(rep("N", 12)), ids))
+    session$setInputs(trt_btn = 1)
+    bal <- html(output$qc_stats)
+    session$setInputs(pivot_btn = 1)
+    x <- summary_df()
+    res <<- all(x$n[x$treatment == "N"] == 6) && all(x$n[x$treatment == "CTRL"] == 3) &&
+      grepl("N 6.", bal, fixed = TRUE)
+  })
+  res
+})
 test("tabella: n = 1 ha SD e SE vuoti, non zero", {
   x <- format_summary(summary_table(data.frame(treatment = c("A", "A", "B"), L = c("1", "3", "5"), stringsAsFactors = FALSE), "L"))
   b <- x[x$treatment == "B", ]
@@ -600,6 +623,117 @@ test("controllo qualità: repliche sbilanciate segnalate tra i conteggi", {
   res
 })
 
+# ── Stato dell'interfaccia ───────────────────────────────────────────────────
+test("grafico: nessun parametro selezionato dà un errore, anche dopo un cambio di lingua", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    session$setInputs(pivot_btn = 1)
+    session$setInputs(chart_params = NULL, chart_param_count = 0)
+    session$setInputs(chart_btn = 1)
+    ok <- is.null(rv$chart_png_b64) && identical(rv$error, TR$en$err_no_params) &&
+      grepl(TR$en$err_no_params, html(output$error_panel), fixed = TRUE)
+    session$setInputs(ui_lang = "it")
+    ok2 <- !grepl("chart-param-toggle active", html(output$chart_panel), fixed = TRUE)
+    session$setInputs(example_btn = 2)
+    res <<- ok && ok2 && is.null(rv$chart_sel)
+  })
+  res
+})
+test("colonne: 'Deseleziona tutte' resta tale dopo un cambio di lingua", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(file_in = upload(write_ids(c("A_1", "B_1"))))
+    session$setInputs(selected_cols = NULL, active_col_count = 0)
+    session$setInputs(ui_lang = "it")
+    p <- html(output$col_selector_panel)
+    res <<- !grepl("col-toggle active", p, fixed = TRUE) && grepl("0 di 5 colonne", p, fixed = TRUE)
+  })
+  res
+})
+test("schema o nomi cambiati dopo i trattamenti: passaggi successivi da rigenerare, con avviso", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    session$setInputs(pivot_btn = 1)
+    session$setInputs(sampleid_scheme = 1)
+    ok1 <- is.null(rv$df_trt) && is.null(rv$df_final) && grepl(TR$en$trt_stale, html(output$trt_stale_ui), fixed = TRUE)
+    session$setInputs(trt_btn = 2)
+    ok2 <- "replicate" %in% colnames(rv$df_trt) && !rv$trt_stale
+    session$setInputs(trt_edit = 1)
+    ok3 <- is.null(rv$df_trt) && rv$trt_stale
+    session$setInputs(clean_btn = 2)
+    res <<- ok1 && ok2 && ok3 && !rv$trt_stale
+  })
+  res
+})
+test("controllo qualità: re-includere un campione toglie l'errore 'tutti esclusi'", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(file_in = upload(write_ids(c("A_1", "B_1"))))
+    session$setInputs(clean_btn = 1)
+    session$setInputs(trt_btn = 1)
+    for (i in 1:2) session$setInputs(qc_toggle = list(row = i, include = FALSE))
+    session$setInputs(pivot_btn = 1)
+    ok <- identical(rv$error, TR$en$qc_all_excluded)
+    session$setInputs(qc_toggle = list(row = 1, include = TRUE))
+    res <<- ok && is.null(rv$error)
+  })
+  res
+})
+test("dopo i dati di esempio, un file dell'utente torna allo schema scelto dall'utente", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(example_btn = 1)
+    ok0 <- scheme() == 2
+    session$setInputs(file_in = upload(write_ids(c("A_1", "B_1"))))
+    ok1 <- scheme() == 1
+    session$setInputs(sampleid_scheme = 3)
+    session$setInputs(example_btn = 2)
+    session$setInputs(file_in = upload(write_ids("C_1")))
+    res <<- ok0 && ok1 && scheme() == 3
+  })
+  res
+})
+test("cambio lingua: il campo file mostra ancora il file caricato", {
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(file_in = upload(write_ids("A_1")))
+    session$setInputs(ui_lang = "fr")
+    p <- html(output$step1_panel)
+    session$setInputs(example_btn = 1)
+    session$setInputs(ui_lang = "it")
+    res <<- grepl('value="prova.txt"', p, fixed = TRUE) && !grepl('value="prova.txt"', html(output$step1_panel), fixed = TRUE)
+  })
+  res
+})
+test("schema manuale senza parti 'Trattamento': nome intero come trattamento e avviso", {
+  r <- apply_manual_scheme(c("A_1_2", "B_3_4"), c("Ignore", "Pot", "Plant"))
+  ok <- identical(r$treatment, c("A_1_2", "B_3_4")) && identical(r$pot, c("1", "3")) &&
+    apply_manual_scheme("A_1.B", c("Treatment", "Pot", "Treatment"))$treatment == "A.B"
+  res <- FALSE
+  testServer(server, {
+    session$setInputs(file_in = upload(write_ids(c("A_1", "B_1"))))
+    session$setInputs(sampleid_scheme = 3, clean_btn = 1)
+    session$setInputs(manual_roles = c("Ignore", "Pot"))
+    res <<- grepl(TR$en$trt_manual_no_trt, html(output$treatment_panel), fixed = TRUE)
+  })
+  ok && res
+})
+test("segnalazioni: il link porta alle issue del repository", {
+  res <- FALSE
+  testServer(server, res <<- grepl("github.com/Stramon1um/CleanRhizo/issues", html(output$app_credits), fixed = TRUE))
+  res
+})
+test("ogni testo tradotto è usato nel codice", {
+  app <- paste(code, collapse = "\n")
+  all(vapply(names(TR$en), function(k) grepl(paste0("\\$", k, "\\b"), app), TRUE))
+})
+
 # ── Separatore CSV ───────────────────────────────────────────────────────────
 test("separatore CSV: punto e virgola predefinito, virgola a scelta, virgolette dove serve", {
   res <- FALSE
@@ -611,6 +745,20 @@ test("separatore CSV: punto e virgola predefinito, virgola a scelta, virgolette 
     res <<- ok && csv_sep() == ","
   })
   res && identical(df_to_csv_string(data.frame(a = c("x,y", "z"), b = c("1;2", "3")), sep = ","), 'a,b\n"x,y",1;2\nz,3')
+})
+test("CSV con ';': virgola decimale solo nei numeri, identificativi invariati; con ',' il punto", {
+  d <- data.frame(SampleId = "1.2", treatment = "0.5", pot = "1", `Length(cm)` = "104.750", Note = "v1.2",
+                  value = "1.5e-05", check.names = FALSE, stringsAsFactors = FALSE)
+  ex <- parse_winrhizo(example)
+  ex$treatment <- extract_treatment(ex$SampleId, 2)
+  ex$pot <- extract_replicate_levels(ex$SampleId, 2)[[1]]
+  identical(df_to_csv_string(d), "SampleId;treatment;pot;Length(cm);Note;value\n1.2;0.5;1;104,750;v1.2;1,5e-05") &&
+    identical(df_to_csv_string(d, sep = ","), "SampleId,treatment,pot,Length(cm),Note,value\n1.2,0.5,1,104.750,v1.2,1.5e-05") &&
+    grepl("Length(cm);CTRL;3;108,75;", df_to_csv_string(format_summary(summary_table(ex, "Length(cm)"))), fixed = TRUE)
+})
+test("download: CSV con BOM UTF-8 per Excel, tutti i file da Blob", {
+  js <- paste(readLines(qmd, encoding = "UTF-8"), collapse = "\n")
+  grepl("new Blob(['\\\\uFEFF' + msg.content]", js, fixed = TRUE) && !grepl("'data:' + msg.mime", js, fixed = TRUE)
 })
 test("preferenze: salvate solo nel browser, protette da try/catch", {
   js <- paste(readLines(qmd, encoding = "UTF-8"), collapse = "\n")
