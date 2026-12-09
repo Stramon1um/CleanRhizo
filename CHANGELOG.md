@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.3.1 (2026-12-09)
 
 ### Export
 - CSV files with `;` as separator now use the decimal comma, as Excel expects in Italian, Spanish and French. Previously Excel read `104.750` as 104750 and could turn `1.5` into a date. With `,` as separator the decimal mark is still `.`. Identifiers (`SampleId`, treatment, pot, ...) are never changed.
